@@ -1373,14 +1373,15 @@ input:focus-visible {
 }
 
 .user-type-chips button.selected {
-  border-color: rgba(var(--accent-rgb), .55);
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), .11);
-  box-shadow: 0 0 16px rgba(var(--accent-rgb), .12), inset 0 1px 0 rgba(255, 255, 255, .08);
+  border-color: rgba(var(--accent-rgb), .72);
+  color: #FFFFFF;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), .62), rgba(var(--accent-rgb), .26));
+  box-shadow: 0 8px 20px rgba(var(--accent-rgb), .18), inset 0 1px 0 rgba(255, 255, 255, .18);
 }
 
 .user-type-chips button.selected i {
-  box-shadow: 0 0 8px currentColor;
+  background: #FFFFFF;
+  box-shadow: 0 0 8px rgba(255, 255, 255, .75);
 }
 
 .notice-card {

@@ -86,7 +86,7 @@ export function MyTab({ userType, onUserTypeChange, notifications, onNotificatio
             return (
               <button type="button" key={location.id} onClick={() => onSelectLocation(location.id)}>
                 <MapPin size={18} strokeWidth={1.5} /><strong>{location.name}</strong>
-                <span><i style={{ background: config.color, boxShadow: `0 0 10px ${config.color}` }} /><b>{location.value}</b><small>㎍/m³</small><em style={{ color: config.color }}>{config.label}</em></span>
+                <span><i style={{ background: config.color, boxShadow: `0 0 10px ${config.color}` }} /><b style={{ color: config.color }}>{location.value}</b><small>㎍/m³</small><em style={{ color: config.color }}>{config.label}</em></span>
               </button>
             );
           })}
