@@ -6,7 +6,7 @@
 
 ## 진행 중
 
-- [ ] 브라우저 검증 로컬 실행 가드. `dust-fixed-check.mjs`와 `scripts/screenshots.mjs`가 Chromium을 띄우기 전에 의존 라이브러리 유무를 확인하고, 없으면 즉시 건너뛰도록 한다. 세션마다 `npx playwright install`을 반복해 한도를 소모하는 경로를 막는다.
+없음
 
 ## 대기
 
@@ -18,3 +18,4 @@
 - [x] 참고 이미지 기반 4개 탭 UI 구현 (PR #1)
 - [x] 모바일 문서 스크롤 잠금과 하단 내비게이션 겹침 수정, 5개 viewport 실측 검증 (PR #3)
 - [x] 참고 이미지 기준 UI 정렬. 지도 지형을 시도 경계 GeoJSON 투영으로 교체, 마커·팝업 2단 구성, 마스크·마이 탭 정리 (PR #5)
+- [x] 브라우저 검증 로컬 실행 가드. `scripts/browser-guard.mjs`가 의존 라이브러리를 확인해 없으면 Chromium 실행 전에 건너뛰고, `CI`에서만 실제 실행한다
