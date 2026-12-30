@@ -874,7 +874,7 @@ input:focus-visible {
   position: relative;
   width: 100%;
   max-height: 590px;
-  aspect-ratio: 360 / 520;
+  aspect-ratio: 79 / 106;
 }
 
 .korea-map {
@@ -886,9 +886,9 @@ input:focus-visible {
 }
 
 .wind-streams path {
-  stroke-dasharray: 4 14;
-  stroke-opacity: .22;
-  animation: windDash 5s linear infinite;
+  stroke-dasharray: 2 18;
+  stroke-opacity: .16;
+  animation: windDash 7s linear infinite;
 }
 
 .map-land {
@@ -931,13 +931,13 @@ input:focus-visible {
 }
 
 .map-marker strong {
-  color: rgba(255, 255, 255, .78);
-  font-size: 10px;
+  color: rgba(255, 255, 255, .82);
+  font-size: 11px;
   font-weight: 500;
 }
 
 .map-marker small {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -1843,9 +1843,8 @@ input:focus-visible {
   }
 
   .map-canvas {
-    height: 56vh;
-    max-height: 430px;
-    aspect-ratio: auto;
+    max-height: 54vh;
+    margin-inline: auto;
   }
 
   .forecast-slider {

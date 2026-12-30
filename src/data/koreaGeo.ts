@@ -1,4 +1,11 @@
-export const MAP_VIEW = { width: 360, height: 520 };
+export const MAP_VIEW = { x: 34, y: 96, width: 316, height: 424 };
+
+export function toViewport(point: { x: number; y: number }): { left: number; top: number } {
+  return {
+    left: ((point.x - MAP_VIEW.x) / MAP_VIEW.width) * 100,
+    top: ((point.y - MAP_VIEW.y) / MAP_VIEW.height) * 100,
+  };
+}
 
 const PROJECTION = {
   k: 0.787064,
