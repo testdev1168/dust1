@@ -1,7 +1,9 @@
-const CACHE = 'dust-shell-v1';
+const CACHE = 'dust-shell-v2';
+const BASE_URL = new URL('./', self.location.href).href;
+const APP_SHELL = [BASE_URL, new URL('manifest.webmanifest', BASE_URL).href, new URL('icon.svg', BASE_URL).href];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['/', '/manifest.webmanifest', '/icon.svg'])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)));
   self.skipWaiting();
 });
 
@@ -21,6 +23,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         return response;
       })
-      .catch(() => caches.match(event.request).then((saved) => saved || caches.match('/'))),
+      .catch(() => caches.match(event.request).then((saved) => saved || caches.match(BASE_URL))),
   );
 });
