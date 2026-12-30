@@ -13,8 +13,8 @@ const HEAT_COLOR: Record<AirLevel, string> = {
   'very-bad': '#F97316',
 };
 
-const heatOpacity = (level: AirLevel) => (level === 'very-bad' ? .9 : level === 'bad' ? .52 : .42);
-const heatRadius = (value: number) => 12 + value * 0.5;
+const heatOpacity = (level: AirLevel) => (level === 'very-bad' ? .82 : level === 'bad' ? .3 : .28);
+const heatRadius = (value: number) => 8 + value * 0.36;
 
 const RAY_ANGLES = Array.from({ length: 11 }, (_, index) => 146 + index * 13.5);
 
@@ -70,9 +70,9 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
         <svg className="korea-map" viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
           <defs>
             <linearGradient id="land-gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#3A4144" stopOpacity=".92" />
-              <stop offset=".55" stopColor="#2C3336" stopOpacity=".96" />
-              <stop offset="1" stopColor="#232A2D" stopOpacity="1" />
+              <stop stopColor="#2B3236" stopOpacity="1" />
+              <stop offset=".55" stopColor="#242B2F" stopOpacity="1" />
+              <stop offset="1" stopColor="#1D2427" stopOpacity="1" />
             </linearGradient>
             <linearGradient id="heat-ray" x1="0" y1="0" x2="1" y2="0">
               <stop stopColor={rayColor} stopOpacity=".55" />
@@ -93,10 +93,10 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               );
             })}
           </defs>
-          <path d={NORTH_KOREA_PATH} fill="#1E2427" fillOpacity=".85" stroke="#78838A" strokeOpacity=".18" strokeWidth=".8" />
+          <path d={NORTH_KOREA_PATH} fill="#1A2023" fillOpacity=".94" stroke="#6E797E" strokeOpacity=".1" strokeWidth=".7" />
           <g className="map-land">
             {SOUTH_KOREA_PROVINCES.map((province) => (
-              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#8E979B" strokeOpacity=".34" strokeWidth=".7" strokeLinejoin="round" />
+              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#8A9296" strokeOpacity=".22" strokeWidth=".6" strokeLinejoin="round" />
             ))}
           </g>
           <g filter="url(#map-soften)">
@@ -115,11 +115,11 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
           <circle cx={hottest.x} cy={hottest.y} r="6" fill="#FFF3E0" fillOpacity=".55" filter="url(#map-soften)" />
           <g className="map-borders" fill="none">
             {SOUTH_KOREA_PROVINCES.map((province) => (
-              <path key={province.name} d={province.path} stroke="#AAB2B6" strokeOpacity=".26" strokeWidth=".55" strokeLinejoin="round" />
+              <path key={province.name} d={province.path} stroke="#97A1A6" strokeOpacity=".16" strokeWidth=".5" strokeLinejoin="round" />
             ))}
           </g>
           {wind && (
-            <g className="wind-streams" fill="none" stroke="#DCE3E6" strokeWidth="1.1" strokeLinecap="round">
+            <g className="wind-streams" fill="none" stroke="#E2E8EB" strokeWidth="1" strokeLinecap="round">
               {WIND_STREAKS.map(({ d, delay }) => <path key={d} d={d} style={{ animationDelay: `${delay}s` }} />)}
             </g>
           )}

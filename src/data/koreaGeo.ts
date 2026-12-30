@@ -23,18 +23,15 @@ export function project(lon: number, lat: number): { x: number; y: number } {
   };
 }
 
-const PX_PER_LON = PROJECTION.k * PROJECTION.scale;
-
 export const MAP_WINDOW = {
   centerLon: 127.505,
-  centerLat: 36.15,
-  lonSpan: 4.35,
-  minLatSpan: 6.2,
+  centerLat: 35.75,
+  latSpan: 7.0,
 };
 
 export function createMapBox(aspect: number): MapBox {
   const ratio = aspect > 0 ? aspect : 1;
-  const height = Math.max((MAP_WINDOW.lonSpan * PX_PER_LON) / ratio, MAP_WINDOW.minLatSpan * PROJECTION.scale);
+  const height = MAP_WINDOW.latSpan * PROJECTION.scale;
   const width = height * ratio;
   const center = project(MAP_WINDOW.centerLon, MAP_WINDOW.centerLat);
   return { x: center.x - width / 2, y: center.y - height / 2, width, height };

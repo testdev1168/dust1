@@ -884,7 +884,7 @@ input:focus-visible {
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 90% 60% at 38% 38%, rgba(74, 92, 102, .38), transparent 68%),
+    radial-gradient(ellipse 90% 60% at 38% 38%, rgba(58, 74, 84, .34), transparent 68%),
     radial-gradient(ellipse 70% 40% at 60% 82%, rgba(38, 50, 58, .5), transparent 72%),
     linear-gradient(180deg, #101A20 0%, #0C1519 46%, #070D11 100%);
 }
@@ -907,9 +907,9 @@ input:focus-visible {
 }
 
 .wind-streams path {
-  stroke-dasharray: 18 220;
-  stroke-opacity: .4;
-  animation: windDash 6s linear infinite;
+  stroke-dasharray: 26 22;
+  stroke-opacity: .34;
+  animation: windDash 3.6s linear infinite;
 }
 
 .map-land {
@@ -1034,7 +1034,7 @@ input:focus-visible {
   bottom: 14px;
   left: 14px;
   margin: 0;
-  padding: 15px 16px 13px;
+  padding: 13px 15px 11px;
   border-radius: 22px;
   background: rgba(20, 22, 24, .74);
 }
@@ -1042,7 +1042,7 @@ input:focus-visible {
 .forecast-slider input {
   width: 100%;
   height: 4px;
-  margin: 18px 0 10px;
+  margin: 15px 0 9px;
   border-radius: 99px;
   outline: none;
   background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--range-progress), rgba(255, 255, 255, .12) var(--range-progress), rgba(255, 255, 255, .12) 100%);
@@ -1667,7 +1667,7 @@ input:focus-visible {
 }
 
 @keyframes windDash {
-  to { stroke-dashoffset: -238; }
+  to { stroke-dashoffset: -48; }
 }
 
 @media (min-width: 700px) {
