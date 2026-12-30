@@ -25,6 +25,19 @@ CI=true node ...                   -> 실제 실행 경로 진입 (동일)
 
 즉 가드가 로컬에서 Chromium 실행을 막고, CI 경로는 그대로 유지된다. `npm run typecheck`·`npm run build`는 의존성이 설치되어 있지 않아 이 샌드박스에서 실행하지 못했고, 변경 파일이 `.mjs`와 문서뿐이라 `src` 타입 검사 대상은 아니다. PR의 `CI`(verify)와 `Screenshots`(capture)에서 실제 브라우저 검증 결과를 확인한다.
 
+PR 올린 뒤 `npm ci`로 의존성을 설치하고 다시 실행한 결과는 다음과 같다.
+
+```text
+npm run typecheck   PASS
+npm run build       PASS (dist/index.html 0.90kB, CSS 33.70kB, JS 307.51kB)
+npm run test:mobile [skip] 3줄, exit 0  (node_modules가 있어도 Chromium 미실행)
+npm run screenshots [skip] 3줄, exit 0
+~/.cache/ms-playwright 없음 — 설치·다운로드 시도조차 없음
+```
+
+PR #8의 CI는 `verify` 52s, `capture` 43s 모두 PASS였다. `verify` 로그에 `[skip]` 없이 `20개 뷰포트 화면 검증 통과`가 찍혀 CI에서는 가드가 걸리지 않고 실제 Chromium 검증이 수행됨을 확인했다.
+
+
 ## 2026-12-30 — 세션 실패 원인 규명, UI 정렬 마무리, 재개 문서 체계 도입
 
 ### 세션 실패 원인
