@@ -31,3 +31,7 @@ npm run build
 - `public/manifest.webmanifest`, `public/sw.js`: PWA 매니페스트와 오프라인 캐시
 
 에어코리아 OpenAPI를 연결할 때는 `src/data/airQuality.ts`의 `fetchAirQuality`를 실제 fetch 함수로 교체하고 응답을 `RegionAirQuality[]` 형태로 변환하면 됩니다. API 키는 소스에 직접 넣지 말고 환경 변수로 주입하세요.
+
+## 개발 로그
+
+- [세션 종료 복구 및 모바일 레이아웃 분석](DEVELOPMENT_LOG.md)
