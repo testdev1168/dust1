@@ -874,7 +874,7 @@ input:focus-visible {
   position: relative;
   width: 100%;
   max-height: 590px;
-  aspect-ratio: 157 / 243;
+  aspect-ratio: 432 / 556;
 }
 
 .korea-map {
@@ -1844,7 +1844,6 @@ input:focus-visible {
   }
 
   .map-canvas {
-    max-height: 54vh;
     margin-inline: auto;
   }
 
