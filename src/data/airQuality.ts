@@ -1,3 +1,5 @@
+import { project } from './koreaGeo';
+
 export type AirLevel = 'good' | 'moderate' | 'bad' | 'very-bad';
 export type UserType = 'general' | 'sensitive' | 'runner';
 
@@ -48,14 +50,14 @@ export const PREVIEW_VALUES: Record<AirLevel, number> = {
 };
 
 export const DEFAULT_REGIONS: RegionAirQuality[] = [
-  { id: 'seoul', name: '서울', value: 85, x: 142, y: 176 },
-  { id: 'incheon', name: '인천', value: 68, x: 102, y: 196 },
-  { id: 'chuncheon', name: '춘천', value: 42, x: 202, y: 158 },
-  { id: 'daejeon', name: '대전', value: 68, x: 164, y: 282 },
-  { id: 'gwangju', name: '광주', value: 52, x: 120, y: 376 },
-  { id: 'daegu', name: '대구', value: 48, x: 238, y: 326 },
-  { id: 'busan', name: '부산', value: 35, x: 264, y: 382 },
-  { id: 'jeju', name: '제주', value: 18, x: 130, y: 474 },
+  { id: 'seoul', name: '서울', value: 85, ...project(126.978, 37.5665) },
+  { id: 'incheon', name: '인천', value: 68, ...project(126.7052, 37.4563) },
+  { id: 'chuncheon', name: '춘천', value: 42, ...project(127.73, 37.8813) },
+  { id: 'daejeon', name: '대전', value: 68, ...project(127.3845, 36.3504) },
+  { id: 'gwangju', name: '광주', value: 52, ...project(126.8526, 35.1595) },
+  { id: 'daegu', name: '대구', value: 48, ...project(128.6014, 35.8714) },
+  { id: 'busan', name: '부산', value: 35, ...project(129.0756, 35.1796) },
+  { id: 'jeju', name: '제주', value: 18, ...project(126.5312, 33.4996) },
 ];
 
 export const DEFAULT_LOCATIONS: HomeLocation[] = [
