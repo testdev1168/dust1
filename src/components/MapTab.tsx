@@ -1,10 +1,8 @@
 import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, SlidersHorizontal, VenetianMask } from 'lucide-react';
+import { MapPin, Search, SlidersHorizontal, VenetianMask } from 'lucide-react';
 import { AIR_LEVEL_CONFIG, getAirLevel, getForecastValue, getRecommendation, type RegionAirQuality, type UserType } from '../data/airQuality';
-
-const LAND_PATH = 'M150 74L172 62L194 74L211 70L230 92L246 116L254 142L275 164L282 192L296 218L286 244L299 271L290 300L300 326L282 348L272 378L250 396L232 422L205 438L181 434L161 454L137 448L116 432L88 428L72 407L82 384L66 365L80 341L70 316L88 294L82 266L99 244L94 218L111 198L107 172L126 151L124 124L142 108Z';
-const NORTH_PATH = 'M105 0H288L282 42L254 62L230 92L211 70L194 74L172 62L150 74L124 64L107 42Z';
+import { MAP_VIEW, NORTH_KOREA_PATH, SOUTH_KOREA_PROVINCES } from '../data/koreaGeo';
 
 export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; userType: UserType }) {
   const [selectedId, setSelectedId] = useState('seoul');
@@ -46,7 +44,7 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
       </header>
 
       <div className="map-canvas">
-        <svg className="korea-map" viewBox="0 0 360 520" preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
+        <svg className="korea-map" viewBox={`0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
           <defs>
             <linearGradient id="land-gradient" x1="0" y1="0" x2="1" y2="1">
               <stop stopColor="#3B3D3D" stopOpacity=".72" />
@@ -59,16 +57,15 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               return <radialGradient id={`heat-${region.id}`} key={region.id}><stop offset="0%" stopColor={color} stopOpacity=".82" /><stop offset="45%" stopColor={color} stopOpacity=".34" /><stop offset="100%" stopColor={color} stopOpacity="0" /></radialGradient>;
             })}
           </defs>
-          <path d={NORTH_PATH} fill="#24282A" fillOpacity=".42" stroke="#777" strokeOpacity=".16" />
-          <path d={LAND_PATH} fill="url(#land-gradient)" stroke="#8B8D8C" strokeOpacity=".38" strokeWidth="1.2" />
-          <g className="map-borders" fill="none" stroke="#A4A6A4" strokeOpacity=".18" strokeWidth=".8">
-            <path d="M126 151L161 168L194 154L230 172L282 192M107 172L148 202L184 194L224 218L286 244M99 244L140 250L176 236L218 262L290 300M88 294L132 306L164 282L208 304L282 348M80 341L126 342L164 330L208 352L272 378M116 432L148 392L181 434M148 392L164 330L208 304L238 326L250 396M184 194L164 236L164 282M224 218L208 262L208 304" />
-            <path d="M142 108L161 168L148 202L140 250L132 306L126 342L148 392M230 92L224 142L224 218L218 262L238 326" />
+          <path d={NORTH_KOREA_PATH} fill="#24282A" fillOpacity=".42" stroke="#777" strokeOpacity=".16" strokeWidth=".8" />
+          <g className="map-land">
+            {SOUTH_KOREA_PROVINCES.map((province) => (
+              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#8B8D8C" strokeOpacity=".34" strokeWidth=".8" strokeLinejoin="round" />
+            ))}
           </g>
           <g filter="url(#map-blur)">
             {forecastRegions.map((region) => <circle key={region.id} cx={region.x} cy={region.y} r={region.id === 'jeju' ? 38 : 62} fill={`url(#heat-${region.id})`} />)}
           </g>
-          <path d="M112 466C126 454 151 456 163 468C151 482 126 486 112 466Z" fill="#303536" stroke="#888" strokeOpacity=".35" />
           {wind && (
             <g className="wind-streams" fill="none" stroke="var(--accent)" strokeWidth="1.2" strokeLinecap="round">
               {Array.from({ length: 12 }, (_, index) => {
@@ -86,12 +83,12 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               type="button"
               key={region.id}
               className={`map-marker ${selected.id === region.id ? 'selected' : ''}`}
-              style={{ left: `${(region.x / 360) * 100}%`, top: `${(region.y / 520) * 100}%` }}
+              style={{ left: `${(region.x / MAP_VIEW.width) * 100}%`, top: `${(region.y / MAP_VIEW.height) * 100}%` }}
               onClick={() => setSelectedId(region.id)}
               aria-label={`${region.name} ${region.currentValue}`}
             >
-              <i style={{ background: color, boxShadow: `0 0 12px ${color}` }} />
-              <span><strong>{region.name}</strong><small style={{ color }}>{region.currentValue}</small></span>
+              <span className="marker-head"><i style={{ background: color, boxShadow: `0 0 12px ${color}` }} /><strong>{region.name}</strong></span>
+              <small style={{ color }}>{region.currentValue}</small>
             </button>
           );
         })}
@@ -100,20 +97,19 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
           <motion.div
             key={`${selected.id}-${hour}`}
             className="map-popup glass-card"
-            style={{ left: `${Math.min(72, Math.max(28, (selected.x / 360) * 100))}%`, top: `${(selected.y / 520) * 100}%` }}
+            style={{ left: `${Math.min(72, Math.max(28, (selected.x / MAP_VIEW.width) * 100))}%`, top: `${(selected.y / MAP_VIEW.height) * 100}%` }}
             initial={{ opacity: 0, y: 8, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.94 }}
           >
-            <span><strong>{selected.name}</strong><small>{selected.currentValue}</small></span>
-            <i style={{ background: selectedColor }} />
-            <span className="popup-mask"><VenetianMask size={13} />{recommendation.mask ?? '환기 O'}</span>
+            <span className="popup-head"><MapPin size={11} strokeWidth={2} />{selected.name}</span>
+            <span className="popup-body"><b style={{ color: selectedColor }}>{selected.currentValue}</b><em>·</em><span className="popup-mask"><VenetianMask size={12} />{recommendation.mask ?? '환기 O'}</span></span>
           </motion.div>
         </AnimatePresence>
       </div>
 
       <div className="forecast-slider glass-card">
-        <div className="card-title"><span>시간별 예보</span><small>{hour === 0 ? '지금' : `+${hour}h`}</small></div>
+        <div className="card-title"><span>시간별 대기 이동 예측</span><small>{hour === 0 ? '지금' : `+${hour}h`}</small></div>
         <input type="range" min="0" max="24" step="3" value={hour} onChange={(event) => setHour(Number(event.target.value))} aria-label="예보 시간" style={{ '--range-progress': `${(hour / 24) * 100}%` } as CSSProperties} />
         <div className="slider-labels">{[0, 3, 6, 12, 18, 24].map((item) => <span key={item} className={hour === item ? 'active' : ''}>{item === 0 ? '지금' : `+${item}h`}</span>)}</div>
       </div>

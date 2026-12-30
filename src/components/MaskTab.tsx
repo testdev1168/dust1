@@ -36,13 +36,12 @@ export function MaskTab({ inventory, onInventoryChange, recommendation, onBuy, o
         </div>
       </section>
 
-      <div className="section-heading"><h2>추천 상품</h2><span>{recommendation.mask ?? '환기 O'}</span></div>
+      <div className="section-heading"><h2>추천 상품</h2></div>
       <section className="product-grid">
         {PRODUCTS.map((product) => {
           const recommended = recommendation.mask?.toLowerCase() === product.id;
           return (
             <motion.article layout key={product.id} className={`product-card glass-card ${recommended ? 'recommended' : ''}`}>
-              {recommended && <span className="recommend-chip">추천</span>}
               <div className="product-visual"><MaskIllustration variant={product.id === 'kf94' ? 'KF94' : 'KF80'} /><i /></div>
               <h3>{product.name} <small>({product.count}매)</small></h3>
               <strong className="product-price">₩{product.price.toLocaleString('ko-KR')}</strong>
