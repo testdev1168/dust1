@@ -48,14 +48,14 @@ export const PREVIEW_VALUES: Record<AirLevel, number> = {
 };
 
 export const DEFAULT_REGIONS: RegionAirQuality[] = [
-  { id: 'seoul', name: '서울', value: 85, x: 142, y: 176 },
-  { id: 'incheon', name: '인천', value: 68, x: 102, y: 196 },
-  { id: 'chuncheon', name: '춘천', value: 42, x: 202, y: 158 },
-  { id: 'daejeon', name: '대전', value: 68, x: 164, y: 282 },
-  { id: 'gwangju', name: '광주', value: 52, x: 120, y: 376 },
-  { id: 'daegu', name: '대구', value: 48, x: 238, y: 326 },
-  { id: 'busan', name: '부산', value: 35, x: 264, y: 382 },
-  { id: 'jeju', name: '제주', value: 18, x: 130, y: 474 },
+  { id: 'seoul', name: '서울', value: 85, x: 140, y: 155 },
+  { id: 'incheon', name: '인천', value: 68, x: 119, y: 165 },
+  { id: 'chuncheon', name: '춘천', value: 42, x: 191, y: 122 },
+  { id: 'daejeon', name: '대전', value: 68, x: 167, y: 275 },
+  { id: 'gwangju', name: '광주', value: 52, x: 130, y: 394 },
+  { id: 'daegu', name: '대구', value: 48, x: 252, y: 323 },
+  { id: 'busan', name: '부산', value: 35, x: 286, y: 392 },
+  { id: 'jeju', name: '제주', value: 18, x: 130, y: 490 },
 ];
 
 export const DEFAULT_LOCATIONS: HomeLocation[] = [
