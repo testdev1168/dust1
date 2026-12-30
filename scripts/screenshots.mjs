@@ -1,7 +1,15 @@
-import { chromium } from '@playwright/test';
-import { createServer } from 'vite';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { browserBlocker, reportSkip } from './browser-guard.mjs';
+
+const blocker = browserBlocker();
+if (blocker) {
+  reportSkip('screenshots', blocker);
+  process.exit(0);
+}
+
+const { chromium } = await import('@playwright/test');
+const { createServer } = await import('vite');
 
 const outDir = resolve(process.cwd(), 'screenshots');
 const viewports = [

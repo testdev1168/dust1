@@ -1,5 +1,13 @@
-import { chromium } from '@playwright/test';
-import { createServer } from 'vite';
+import { browserBlocker, reportSkip } from './scripts/browser-guard.mjs';
+
+const blocker = browserBlocker();
+if (blocker) {
+  reportSkip('test:mobile', blocker);
+  process.exit(0);
+}
+
+const { chromium } = await import('@playwright/test');
+const { createServer } = await import('vite');
 
 const viewports = [
   { width: 320, height: 568 },

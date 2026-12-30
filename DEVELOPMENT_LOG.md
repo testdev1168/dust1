@@ -1,5 +1,43 @@
 # 개발 로그
 
+## 2026-12-30 — 브라우저 검증 로컬 실행 가드 추가
+
+### 배경
+
+세션 한도 종료 메시지가 반복되는 원인은 브라우저 검증 단계였다. `npx playwright install`이 매번 131MiB를 내려받은 뒤 `libglib-2.0.so.0` 부재로 즉시 죽었고, 그 실패가 세션마다 한도를 소모했다. 문서 규칙만으로는 실행 자체를 막을 수 없어 스크립트 진입부에 가드를 넣었다.
+
+### 변경 내용
+
+- `scripts/browser-guard.mjs`: `browserBlocker()`가 `linux`에서 `libglib-2.0.so.0` 탐색 경로를 확인하고, 없으면 `null`이 아닌 차단 사유를 반환한다. `CI` 환경 변수와 `ALLOW_LOCAL_BROWSER=1`은 가드를 통과한다. `darwin`·`win32`는 번들 Chromium을 쓰므로 차단하지 않는다.
+- `dust-fixed-check.mjs`, `scripts/screenshots.mjs`: `@playwright/test`·`vite` 정적 import를 가드 뒤 동적 import로 바꿨다. 차단 시 `[skip]` 세 줄을 출력하고 종료 코드 0으로 끝난다. `node_modules`가 없는 환경에서도 `ERR_MODULE_NOT_FOUND` 대신 skip이 먼저 나온다.
+- `README.md`, `AGENTS.md`: 로컬 검증 명령에서 `npx playwright install chromium`을 제거하고, skip은 검증 통과가 아니며 실제 검증은 CI·Screenshots 워크플로라는 점을 명시했다.
+
+### 검증
+
+이 샌드박스는 `node_modules`와 Playwright 브라우저 캐시가 없고 `libglib-2.0.so.0`도 없는 상태다.
+
+```text
+node dust-fixed-check.mjs          -> [skip] 3줄 출력, exit 0
+node scripts/screenshots.mjs       -> [skip] 3줄 출력, exit 0
+ALLOW_LOCAL_BROWSER=1 node ...     -> 실제 실행 경로 진입 (node_modules 부재로 ERR_MODULE_NOT_FOUND)
+CI=true node ...                   -> 실제 실행 경로 진입 (동일)
+```
+
+즉 가드가 로컬에서 Chromium 실행을 막고, CI 경로는 그대로 유지된다. `npm run typecheck`·`npm run build`는 의존성이 설치되어 있지 않아 이 샌드박스에서 실행하지 못했고, 변경 파일이 `.mjs`와 문서뿐이라 `src` 타입 검사 대상은 아니다. PR의 `CI`(verify)와 `Screenshots`(capture)에서 실제 브라우저 검증 결과를 확인한다.
+
+PR 올린 뒤 `npm ci`로 의존성을 설치하고 다시 실행한 결과는 다음과 같다.
+
+```text
+npm run typecheck   PASS
+npm run build       PASS (dist/index.html 0.90kB, CSS 33.70kB, JS 307.51kB)
+npm run test:mobile [skip] 3줄, exit 0  (node_modules가 있어도 Chromium 미실행)
+npm run screenshots [skip] 3줄, exit 0
+~/.cache/ms-playwright 없음 — 설치·다운로드 시도조차 없음
+```
+
+PR #8의 CI는 `verify` 52s, `capture` 43s 모두 PASS였다. `verify` 로그에 `[skip]` 없이 `20개 뷰포트 화면 검증 통과`가 찍혀 CI에서는 가드가 걸리지 않고 실제 Chromium 검증이 수행됨을 확인했다.
+
+
 ## 2026-12-30 — 세션 실패 원인 규명, UI 정렬 마무리, 재개 문서 체계 도입
 
 ### 세션 실패 원인
