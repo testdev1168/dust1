@@ -1,17 +1,54 @@
-import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MapPin, Search, SlidersHorizontal, VenetianMask } from 'lucide-react';
-import { AIR_LEVEL_CONFIG, getAirLevel, getForecastValue, getRecommendation, type RegionAirQuality, type UserType } from '../data/airQuality';
-import { MAP_VIEW, NORTH_KOREA_PATH, SOUTH_KOREA_PROVINCES, toViewport } from '../data/koreaGeo';
+import { AIR_LEVEL_CONFIG, getAirLevel, getForecastValue, getRecommendation, type AirLevel, type RegionAirQuality, type UserType } from '../data/airQuality';
+import { NORTH_KOREA_PATH, SOUTH_KOREA_PROVINCES, createMapBox, toPercent } from '../data/koreaGeo';
+
+const FALLBACK_ASPECT = 0.53;
+
+const HEAT_COLOR: Record<AirLevel, string> = {
+  good: '#38BDF8',
+  moderate: '#34D399',
+  bad: '#F59E0B',
+  'very-bad': '#F97316',
+};
+
+const heatOpacity = (level: AirLevel) => (level === 'very-bad' ? .9 : level === 'bad' ? .52 : .42);
+const heatRadius = (value: number) => 12 + value * 0.5;
+
+const RAY_ANGLES = Array.from({ length: 11 }, (_, index) => 146 + index * 13.5);
+
+const WIND_STREAKS = Array.from({ length: 10 }, (_, index) => {
+  const y = 288 + index * 6.2;
+  const x = 100 + (index % 4) * 9;
+  return { d: `M${x} ${y} Q${x + 22} ${y - 11} ${x + 46} ${y - 3}`, delay: -index * 0.58 };
+});
 
 export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; userType: UserType }) {
   const [selectedId, setSelectedId] = useState('seoul');
   const [hour, setHour] = useState(0);
   const [query, setQuery] = useState('');
   const [wind, setWind] = useState(true);
+  const [aspect, setAspect] = useState(FALLBACK_ASPECT);
+  const canvasRef = useRef<HTMLDivElement>(null);
+
   const forecastRegions = useMemo(() => regions.map((region) => ({ ...region, currentValue: getForecastValue(region, hour) })), [regions, hour]);
   const selected = forecastRegions.find((region) => region.id === selectedId) ?? forecastRegions[0];
   const results = query.trim() ? regions.filter((region) => region.name.includes(query.trim())) : [];
+  const box = useMemo(() => createMapBox(aspect), [aspect]);
+
+  useEffect(() => {
+    const element = canvasRef.current;
+    if (!element) return;
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect();
+      if (width > 0 && height > 0) setAspect(width / height);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -24,9 +61,102 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
   if (!selected) return null;
   const recommendation = getRecommendation(selected.currentValue, userType);
   const selectedColor = AIR_LEVEL_CONFIG[getAirLevel(selected.currentValue)].color;
+  const hottest = forecastRegions.reduce((peak, region) => (region.currentValue > peak.currentValue ? region : peak), forecastRegions[0]);
+  const rayColor = HEAT_COLOR[getAirLevel(hottest.currentValue)];
 
   return (
     <section className="tab-page map-tab">
+      <div className="map-canvas" ref={canvasRef}>
+        <svg className="korea-map" viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
+          <defs>
+            <linearGradient id="land-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#3A4144" stopOpacity=".92" />
+              <stop offset=".55" stopColor="#2C3336" stopOpacity=".96" />
+              <stop offset="1" stopColor="#232A2D" stopOpacity="1" />
+            </linearGradient>
+            <linearGradient id="heat-ray" x1="0" y1="0" x2="1" y2="0">
+              <stop stopColor={rayColor} stopOpacity=".55" />
+              <stop offset=".6" stopColor={rayColor} stopOpacity=".14" />
+              <stop offset="1" stopColor={rayColor} stopOpacity="0" />
+            </linearGradient>
+            <filter id="map-soften" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" /></filter>
+            {forecastRegions.map((region) => {
+              const level = getAirLevel(region.currentValue);
+              const opacity = heatOpacity(level);
+              return (
+                <radialGradient id={`heat-${region.id}`} key={region.id}>
+                  <stop offset="0%" stopColor={HEAT_COLOR[level]} stopOpacity={opacity} />
+                  <stop offset="30%" stopColor={HEAT_COLOR[level]} stopOpacity={opacity * .4} />
+                  <stop offset="68%" stopColor={HEAT_COLOR[level]} stopOpacity={opacity * .11} />
+                  <stop offset="100%" stopColor={HEAT_COLOR[level]} stopOpacity="0" />
+                </radialGradient>
+              );
+            })}
+          </defs>
+          <path d={NORTH_KOREA_PATH} fill="#1E2427" fillOpacity=".85" stroke="#78838A" strokeOpacity=".18" strokeWidth=".8" />
+          <g className="map-land">
+            {SOUTH_KOREA_PROVINCES.map((province) => (
+              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#8E979B" strokeOpacity=".34" strokeWidth=".7" strokeLinejoin="round" />
+            ))}
+          </g>
+          <g filter="url(#map-soften)">
+            {forecastRegions.map((region) => (
+              <circle key={region.id} cx={region.x} cy={region.y} r={heatRadius(region.currentValue)} fill={`url(#heat-${region.id})`} />
+            ))}
+          </g>
+          <g className="heat-rays" filter="url(#map-soften)">
+            <g transform={`translate(${hottest.x} ${hottest.y})`}>
+              {RAY_ANGLES.map((angle, index) => {
+                const length = 64 + (index % 3) * 16;
+                return <path key={angle} d={`M0 0 L${length} ${-length * .085} L${length} ${length * .085} Z`} transform={`rotate(${angle})`} fill="url(#heat-ray)" />;
+              })}
+            </g>
+          </g>
+          <circle cx={hottest.x} cy={hottest.y} r="6" fill="#FFF3E0" fillOpacity=".55" filter="url(#map-soften)" />
+          <g className="map-borders" fill="none">
+            {SOUTH_KOREA_PROVINCES.map((province) => (
+              <path key={province.name} d={province.path} stroke="#AAB2B6" strokeOpacity=".26" strokeWidth=".55" strokeLinejoin="round" />
+            ))}
+          </g>
+          {wind && (
+            <g className="wind-streams" fill="none" stroke="#DCE3E6" strokeWidth="1.1" strokeLinecap="round">
+              {WIND_STREAKS.map(({ d, delay }) => <path key={d} d={d} style={{ animationDelay: `${delay}s` }} />)}
+            </g>
+          )}
+        </svg>
+
+        {forecastRegions.map((region) => {
+          const color = AIR_LEVEL_CONFIG[getAirLevel(region.currentValue)].color;
+          return (
+            <button
+              type="button"
+              key={region.id}
+              className={`map-marker ${selected.id === region.id ? 'selected' : ''}`}
+              style={toPercent(region, box)}
+              onClick={() => setSelectedId(region.id)}
+              aria-label={`${region.name} ${region.currentValue}`}
+            >
+              <span className="marker-head"><i style={{ background: color, boxShadow: `0 0 12px ${color}` }} /><strong>{region.name}</strong></span>
+              <small style={{ color }}>{region.currentValue}</small>
+            </button>
+          );
+        })}
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${selected.id}-${hour}`}
+            className="map-popup glass-card"
+            style={{ left: `clamp(26%, ${toPercent(selected, box).left}, 74%)`, top: toPercent(selected, box).top }}
+            initial={{ opacity: 0, y: 8, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.94 }}
+          >
+            <span className="popup-head"><MapPin size={11} strokeWidth={2} />{selected.name}</span>
+            <span className="popup-body"><b style={{ color: selectedColor }}>{selected.currentValue}</b><em>·</em><span className="popup-mask"><VenetianMask size={12} />{recommendation.mask ?? '환기 O'}</span></span>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
       <header className="map-header">
         <form className="map-search glass-card" onSubmit={submitSearch}>
           <Search size={18} />
@@ -42,72 +172,6 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
           )}
         </AnimatePresence>
       </header>
-
-      <div className="map-canvas">
-        <svg className="korea-map" viewBox={`${MAP_VIEW.x} ${MAP_VIEW.y} ${MAP_VIEW.width} ${MAP_VIEW.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
-          <defs>
-            <linearGradient id="land-gradient" x1="0" y1="0" x2="1" y2="1">
-              <stop stopColor="#4A4E4C" stopOpacity=".8" />
-              <stop offset="1" stopColor="#20252A" stopOpacity=".94" />
-            </linearGradient>
-            <filter id="map-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="11" /></filter>
-            <filter id="marker-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-            {forecastRegions.map((region) => {
-              const color = AIR_LEVEL_CONFIG[getAirLevel(region.currentValue)].color;
-              return <radialGradient id={`heat-${region.id}`} key={region.id}><stop offset="0%" stopColor={color} stopOpacity=".62" /><stop offset="45%" stopColor={color} stopOpacity=".22" /><stop offset="100%" stopColor={color} stopOpacity="0" /></radialGradient>;
-            })}
-          </defs>
-          <path d={NORTH_KOREA_PATH} fill="#1C2124" fillOpacity=".62" stroke="#6E7173" strokeOpacity=".14" strokeWidth=".7" />
-          <g className="map-land">
-            {SOUTH_KOREA_PROVINCES.map((province) => (
-              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#9EA19E" strokeOpacity=".52" strokeWidth=".9" strokeLinejoin="round" />
-            ))}
-          </g>
-          <g filter="url(#map-blur)">
-            {forecastRegions.map((region) => <circle key={region.id} cx={region.x} cy={region.y} r={region.id === 'jeju' ? 26 : 44} fill={`url(#heat-${region.id})`} />)}
-          </g>
-          {wind && (
-            <g className="wind-streams" fill="none" stroke="var(--accent)" strokeWidth="1.2" strokeLinecap="round">
-              {Array.from({ length: 9 }, (_, index) => {
-                const y = 170 + index * 30;
-                const x = 58 + (index % 3) * 26;
-                return <path key={index} d={`M${x} ${y} C${x + 34} ${y - 15}, ${x + 76} ${y + 12}, ${x + 118} ${y - 5}`} style={{ animationDelay: `${-index * 0.9}s` }} />;
-              })}
-            </g>
-          )}
-        </svg>
-
-        {forecastRegions.map((region) => {
-          const color = AIR_LEVEL_CONFIG[getAirLevel(region.currentValue)].color;
-          return (
-            <button
-              type="button"
-              key={region.id}
-              className={`map-marker ${selected.id === region.id ? 'selected' : ''}`}
-              style={{ left: `${toViewport(region).left}%`, top: `${toViewport(region).top}%` }}
-              onClick={() => setSelectedId(region.id)}
-              aria-label={`${region.name} ${region.currentValue}`}
-            >
-              <span className="marker-head"><i style={{ background: color, boxShadow: `0 0 12px ${color}` }} /><strong>{region.name}</strong></span>
-              <small style={{ color }}>{region.currentValue}</small>
-            </button>
-          );
-        })}
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${selected.id}-${hour}`}
-            className="map-popup glass-card"
-            style={{ left: `${Math.min(74, Math.max(26, toViewport(selected).left))}%`, top: `${toViewport(selected).top}%` }}
-            initial={{ opacity: 0, y: 8, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-          >
-            <span className="popup-head"><MapPin size={11} strokeWidth={2} />{selected.name}</span>
-            <span className="popup-body"><b style={{ color: selectedColor }}>{selected.currentValue}</b><em>·</em><span className="popup-mask"><VenetianMask size={12} />{recommendation.mask ?? '환기 O'}</span></span>
-          </motion.div>
-        </AnimatePresence>
-      </div>
 
       <div className="forecast-slider glass-card">
         <div className="card-title"><span>시간별 대기 이동 예측</span><small>{hour === 0 ? '지금' : `+${hour}h`}</small></div>
