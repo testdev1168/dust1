@@ -1,5 +1,30 @@
 # 개발 로그
 
+## 2026-12-30 — 세션 실패 원인 규명, UI 정렬 마무리, 재개 문서 체계 도입
+
+### 세션 실패 원인
+
+사용자가 "세션 계속 실패한다"고 보고한 원인은 코드가 아니라 플랫폼 세션 한도였다.
+
+- `main` `258d2ec` 기준 `npm ci`, `npm run typecheck`, `npm run build` 모두 통과했고 CI·Deploy·Screenshots 워크플로도 전부 성공 상태였다.
+- 이전 세션 종료 메시지는 `This session reached a platform limit and couldn't continue.`였고, 매번 브라우저 검증 단계에서 끊겼다.
+- 이 샌드박스는 Chromium을 실행할 수 없다. `npx playwright install`은 성공하지만 실행하면 `error while loading shared libraries: libglib-2.0.so.0`으로 죽고, 루트 권한이 없어 `--with-deps`도 쓸 수 없다. 세션마다 131MiB 다운로드와 즉시 실패가 반복되며 한도를 소모했다.
+
+대응으로 브라우저 검증은 CI 전용으로 정하고 `AGENTS.md`에 명시했다.
+
+### UI 정렬 완료 (PR #5, 병합 `0760701`)
+
+- 지도: 시도 경계 GeoJSON 경위도 데이터를 등거리 원통 투영해 `src/data/koreaGeo.ts`(12KB 정적 데이터)로 교체했다. 지역 좌표도 `project()` 계산으로 바꿨고, 8개 지역 좌표가 각자의 시도 폴리곤 내부에 들어오는 것을 점-다각형 판정으로 확인했다. 마커는 `점 + 지역명`/`수치` 2단, 선택 지역은 점만 + 2행 팝업, 예보 제목은 `시간별 대기 이동 예측`.
+- 마스크: `추천 상품` 우측 표기와 `추천` 칩을 없애고 마스크 이미지를 원형 받침 위에 올렸다.
+- 마이: 선택 칩을 액센트 그라데이션 + 흰 글자·흰 점으로, 관심 지역 수치에 등급 색을 적용했다.
+- 검증: `npm run typecheck`·`npm run build` PASS, PR의 `verify`·`capture` PASS, 스크린샷 아티팩트(390×844, 320×568)로 4개 탭 실측, 병합 후 `main`의 CI·Deploy PASS와 배포 사이트 HTTP 200 확인.
+
+### 재개 문서 체계
+
+- `AGENTS.md`: 새 세션이 읽는 순서, 작업 전 백로그 등록, 항목 단위 커밋, 검증 규칙, 문서 갱신 절차.
+- `docs/BACKLOG.md`: 진행 중·대기·완료 작업 보드. 이번 시점의 대기는 에어코리아 API 연결과 알림 실제 발송 두 건이다.
+- `README.md`: 문서 목록과 `test:mobile`의 CI 전용 안내를 추가했다.
+
 ## 2026-12-30 — 모바일 문서 스크롤 및 하단 바 겹침 수정
 
 ### 증상 재현

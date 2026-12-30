@@ -18,6 +18,8 @@ npx playwright install chromium
 npm run test:mobile
 ```
 
+`npm run test:mobile`은 Chromium이 필요하므로 로컬 검증 환경에서 실행되지 않을 수 있습니다. 브라우저 검증은 PR의 `CI`·`Screenshots` 워크플로에서 수행합니다.
+
 ## 화면
 
 - 홈: PM2.5 히어로, 4단계 테마 전환, 시간별 차트, 환기·운동 추천, 재고 연동 구매 카드
@@ -35,6 +37,9 @@ npm run test:mobile
 
 에어코리아 OpenAPI를 연결할 때는 `src/data/airQuality.ts`의 `fetchAirQuality`를 실제 fetch 함수로 교체하고 응답을 `RegionAirQuality[]` 형태로 변환하면 됩니다. API 키는 소스에 직접 넣지 말고 환경 변수로 주입하세요.
 
-## 개발 로그
+## 문서
 
-- [모바일 스크롤 수정 및 이전 세션 분석](DEVELOPMENT_LOG.md)
+- [AGENTS.md](AGENTS.md): 작업 규칙과 새 세션이 읽는 순서
+- [docs/BACKLOG.md](docs/BACKLOG.md): 진행 중·대기 작업 보드
+- [docs/UI_ALIGNMENT.md](docs/UI_ALIGNMENT.md): 참고 이미지 대조 체크포인트
+- [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md): 세션별 분석과 검증 기록
