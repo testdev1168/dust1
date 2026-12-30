@@ -110,8 +110,8 @@ export function getForecastValue(region: RegionAirQuality, hour: number): number
 }
 
 export function createHourlyForecast(value: number) {
-  const offsets = [-30, 0, -12, -24, -14, -20, -8];
-  const labels = ['11시', '12시', '13시', '14시', '15시', '16시', '17시'];
+  const offsets = [-30, 0, -12, -24, -14];
+  const labels = ['11시', '12시', '13시', '14시', '15시'];
   return labels.map((label, index) => ({ label, value: Math.max(0, value + offsets[index]) }));
 }
 

@@ -329,8 +329,12 @@ input:focus-visible {
 .theme-trigger {
   display: flex;
   gap: 5px;
-  width: 52px;
-  border-radius: 22px;
+  width: 44px;
+  height: 34px;
+  border-color: rgba(255, 255, 255, .08);
+  border-radius: 17px;
+  color: rgba(255, 255, 255, .45);
+  background: rgba(255, 255, 255, .035);
 }
 
 .theme-dots {
@@ -488,10 +492,11 @@ input:focus-visible {
 }
 
 .scale-marker i {
-  width: 9px;
-  height: 9px;
-  border: 2px solid white;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .3), 0 0 14px rgba(255, 255, 255, .5);
 }
 
 .scale-labels {
@@ -595,7 +600,9 @@ input:focus-visible {
   gap: 9px;
   border-radius: 22px;
   color: rgba(255, 255, 255, .66);
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: -.1px;
+  word-break: keep-all;
 }
 
 .status-dot {

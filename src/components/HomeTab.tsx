@@ -48,7 +48,8 @@ export function HomeTab({
   const [locationOpen, setLocationOpen] = useState(false);
   const product = PRODUCTS.find((item) => item.id === (recommendation.mask === 'KF80' ? 'kf80' : 'kf94')) ?? PRODUCTS[0];
   const config = AIR_LEVEL_CONFIG[level];
-  const exerciseLabel = recommendation.exercise ? '운동 O' : recommendation.outdoor ? '운동 X' : '외출 X';
+  const ventilationLabel = recommendation.ventilation ? '환기 가능' : '환기 자제';
+  const exerciseLabel = recommendation.exercise ? '실외운동 가능' : '실외운동 자제';
 
   return (
     <section className="tab-page home-tab">
@@ -85,7 +86,7 @@ export function HomeTab({
         <div className="hero-unit">㎍/m³</div>
         <div className="air-scale" aria-hidden="true">
           <div className="scale-segments"><i /><i /><i /><i /></div>
-          <span className="scale-marker" style={{ left: `${Math.min(100, Math.max(0, value))}%` }}><i style={{ background: config.color, boxShadow: `0 0 14px ${config.color}` }} /></span>
+          <span className="scale-marker" style={{ left: `${Math.min(100, Math.max(0, value))}%` }}><i /></span>
           <div className="scale-labels"><span style={{ left: '0%' }}>0</span><span style={{ left: '15%' }}>15</span><span style={{ left: '35%' }}>35</span><span style={{ left: '75%' }}>75</span></div>
         </div>
         <AnimatePresence mode="wait">
@@ -98,10 +99,10 @@ export function HomeTab({
 
       <section className="home-bento">
         <div className="chart-card glass-card">
-          <div className="card-title"><span>시간별 예보</span><small>PM2.5</small></div>
+          <div className="card-title"><span>시간별 예보</span></div>
           <AirChart data={forecast} />
         </div>
-        <ActivityCard icon={AppWindow} label={recommendation.ventilation ? '환기 O' : '환기 X'} enabled={recommendation.ventilation} />
+        <ActivityCard icon={AppWindow} label={ventilationLabel} enabled={recommendation.ventilation} />
         <ActivityCard icon={PersonStanding} label={exerciseLabel} enabled={recommendation.exercise} />
       </section>
 
@@ -113,7 +114,7 @@ export function HomeTab({
             <div className="mini-gauge"><i style={{ width: `${inventory * 10}%` }} /></div>
             <span className={inventory <= 3 ? 'low-stock' : ''}><TriangleAlert size={12} />재고 {inventory}/10</span>
           </div>
-          <button type="button" className="metal-button" onClick={() => onBuy(product)}>최저가 <ArrowRight size={16} /></button>
+          <button type="button" className="metal-button" onClick={() => onBuy(product)}>최저가 구매 <ArrowRight size={16} /></button>
         </section>
       ) : (
         <section className="clear-card glass-card"><Wind size={25} /><strong>환기 O</strong><span>외출 O</span></section>
