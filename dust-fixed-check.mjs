@@ -72,7 +72,12 @@ try {
       check(metrics.navTop >= 0 && metrics.navBottom <= viewport.height + 1, `${label}: 하단 내비게이션이 viewport를 벗어남`);
       check(metrics.tabBottom <= metrics.navTop + 1, `${label}: 탭 스크롤 영역이 내비게이션과 겹침 (${metrics.tabBottom.toFixed(1)} > ${metrics.navTop.toFixed(1)})`);
       check(metrics.tabScrollWidth <= metrics.tabClientWidth + 1, `${label}: 탭 가로 스크롤 ${metrics.tabScrollWidth}px`);
-      check(['auto', 'scroll'].includes(metrics.tabOverflowY), `${label}: 탭 내부 스크롤 없음 (${metrics.tabOverflowY})`);
+      const tabScrolls = ['auto', 'scroll'].includes(metrics.tabOverflowY);
+      const tabContentFits = metrics.tabScrollHeight <= metrics.tabClientHeight + 1;
+      check(
+        tabScrolls || tabContentFits,
+        `${label}: 탭 내부 스크롤 없음 (${metrics.tabOverflowY}, ${metrics.tabClientHeight}/${metrics.tabScrollHeight})`,
+      );
 
       const reach = await page.evaluate(() => {
         const tabPage = document.querySelector('.tab-page');
