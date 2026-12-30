@@ -1,4 +1,4 @@
-export const MAP_VIEW = { x: 34, y: 96, width: 316, height: 424 };
+export const MAP_VIEW = { x: 36, y: 34, width: 314, height: 486 };
 
 export function toViewport(point: { x: number; y: number }): { left: number; top: number } {
   return {

@@ -84,7 +84,7 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               type="button"
               key={region.id}
               className={`map-marker ${selected.id === region.id ? 'selected' : ''}`}
-              style={toViewport(region)}
+              style={{ left: `${toViewport(region).left}%`, top: `${toViewport(region).top}%` }}
               onClick={() => setSelectedId(region.id)}
               aria-label={`${region.name} ${region.currentValue}`}
             >
