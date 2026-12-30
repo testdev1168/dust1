@@ -6,7 +6,7 @@
 
 ## 진행 중
 
-없음
+- [ ] 브라우저 검증 로컬 실행 가드. `dust-fixed-check.mjs`와 `scripts/screenshots.mjs`가 Chromium을 띄우기 전에 의존 라이브러리 유무를 확인하고, 없으면 즉시 건너뛰도록 한다. 세션마다 `npx playwright install`을 반복해 한도를 소모하는 경로를 막는다.
 
 ## 대기
 
