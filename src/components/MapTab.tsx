@@ -59,11 +59,12 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               <stop offset="1" stopColor="#171C1E" stopOpacity=".94" />
             </linearGradient>
             <filter id="land-texture" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency=".04 .11" numOctaves="4" seed="12" result="noise" />
-              <feDiffuseLighting in="noise" lightingColor="#8B9494" surfaceScale="1.35" result="light">
-                <feDistantLight azimuth="225" elevation="42" />
-              </feDiffuseLighting>
-              <feComposite in="light" in2="SourceGraphic" operator="in" result="texture" />
+              <feTurbulence type="fractalNoise" baseFrequency=".065 .12" numOctaves="3" seed="12" result="noise" />
+              <feColorMatrix in="noise" type="saturate" values="0" result="mono" />
+              <feComponentTransfer in="mono" result="faint">
+                <feFuncA type="linear" slope=".2" />
+              </feComponentTransfer>
+              <feComposite in="faint" in2="SourceGraphic" operator="in" result="texture" />
               <feBlend in="SourceGraphic" in2="texture" mode="soft-light" />
             </filter>
             <filter id="map-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6" /></filter>
@@ -73,7 +74,7 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
             })}
           </defs>
           <g transform={MAP_TRANSFORM_ATTR}>
-            <path d={NORTH_KOREA_PATH} fill="url(#land-gradient)" fillOpacity=".48" stroke="#777" strokeOpacity=".14" strokeWidth=".5" filter="url(#land-texture)" />
+            <path d={NORTH_KOREA_PATH} fill="url(#land-gradient)" fillOpacity=".48" opacity=".52" stroke="#777" strokeOpacity=".14" strokeWidth=".5" filter="url(#land-texture)" />
             <g className="map-land">
               <g filter="url(#land-texture)">
                 {SOUTH_KOREA_PROVINCES.map((province) => (
@@ -91,11 +92,11 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
             </g>
           </g>
           {wind && (
-            <g className="wind-streams" fill="none" stroke="#E8A75D" strokeWidth=".55" strokeLinecap="round">
+            <g className="wind-streams" fill="none" stroke="#D99A55" strokeWidth=".65" strokeLinecap="round">
               {Array.from({ length: 14 }, (_, index) => {
                 const y = 160 + index * 20;
                 const endX = 210 + (index % 5) * 18;
-                return <path key={index} d={`M ${-45 + (index % 4) * 14} ${y} C 35 ${y - 30}, 135 ${y + 16}, ${endX} ${y - 24}`} style={{ animationDelay: `${-index * 0.37}s`, animationDuration: `${5 + (index % 4) * 0.7}s`, strokeOpacity: 0.08 + (index % 3) * 0.035 }} />;
+                return <path key={index} d={`M ${-45 + (index % 4) * 14} ${y} C 35 ${y - 30}, 135 ${y + 16}, ${endX} ${y - 24}`} style={{ animationDelay: `${-index * 0.37}s`, animationDuration: `${5 + (index % 4) * 0.7}s`, strokeOpacity: 0.12 + (index % 3) * 0.04 }} />;
               })}
             </g>
           )}

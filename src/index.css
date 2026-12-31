@@ -912,8 +912,8 @@ input:focus-visible {
 }
 
 .wind-streams path {
-  stroke-dasharray: 2 16;
-  stroke-opacity: .14;
+  stroke-dasharray: 3 14;
+  stroke-opacity: .18;
   animation: windDash 5.5s linear infinite;
 }
 
@@ -998,7 +998,7 @@ input:focus-visible {
 }
 
 .map-popup[data-region='seoul'] {
-  translate: -56% -125%;
+  translate: -64% -125%;
 }
 
 .popup-head {
