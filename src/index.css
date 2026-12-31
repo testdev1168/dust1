@@ -903,7 +903,7 @@ input:focus-visible {
 }
 
 .map-terrain {
-  opacity: .42;
+  opacity: .62;
   mix-blend-mode: overlay;
   pointer-events: none;
 }
@@ -918,7 +918,7 @@ input:focus-visible {
 }
 
 .map-heat {
-  opacity: .94;
+  opacity: .68;
   mix-blend-mode: screen;
 }
 
@@ -928,9 +928,9 @@ input:focus-visible {
 
 .wind-streak {
   stroke: var(--accent);
-  stroke-width: 1.1;
+  stroke-width: .9;
   stroke-linecap: round;
-  stroke-opacity: .55;
+  stroke-opacity: .4;
   animation-name: windDrift;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
