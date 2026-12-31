@@ -67,17 +67,17 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
         <svg className="korea-map" viewBox={`0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
           <defs>
             <linearGradient id="land-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop stopColor="#465050" stopOpacity=".96" />
-              <stop offset=".45" stopColor="#303839" stopOpacity=".98" />
-              <stop offset="1" stopColor="#1B2224" stopOpacity=".98" />
+              <stop stopColor="#384242" stopOpacity=".96" />
+              <stop offset=".45" stopColor="#273032" stopOpacity=".98" />
+              <stop offset="1" stopColor="#171E20" stopOpacity=".98" />
             </linearGradient>
             <linearGradient id="north-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop stopColor="#364042" stopOpacity=".72" />
-              <stop offset="1" stopColor="#1B2325" stopOpacity=".42" />
+              <stop stopColor="#2E3839" stopOpacity=".66" />
+              <stop offset="1" stopColor="#172022" stopOpacity=".38" />
             </linearGradient>
             <filter id="land-relief" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
               <feTurbulence type="fractalNoise" baseFrequency=".08 .14" numOctaves="4" seed="12" result="noise" />
-              <feDiffuseLighting in="noise" lightingColor="#C5CECC" surfaceScale="1.8" diffuseConstant="1.1" result="light">
+              <feDiffuseLighting in="noise" lightingColor="#7E8888" surfaceScale="1.25" diffuseConstant=".85" result="light">
                 <feDistantLight azimuth="225" elevation="42" />
               </feDiffuseLighting>
               <feComposite in="light" in2="SourceGraphic" operator="in" result="relief" />
@@ -85,12 +85,12 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="grain" />
               <feColorMatrix in="grain" type="saturate" values="0" result="mono" />
               <feComponentTransfer in="mono" result="faint">
-                <feFuncA type="linear" slope=".16" />
+                <feFuncA type="linear" slope=".1" />
               </feComponentTransfer>
               <feComposite in="faint" in2="SourceGraphic" operator="in" result="grain-clip" />
               <feBlend in="lit" in2="grain-clip" mode="soft-light" />
             </filter>
-            <filter id="heat-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
+            <filter id="heat-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12" /></filter>
             <filter id="heat-core" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" /></filter>
             {forecastRegions.map((region) => {
               const [core, middle, outer] = getHeatColors(region.currentValue);
@@ -115,7 +115,7 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
             </g>
           </g>
           <g transform={MAP_TRANSFORM_ATTR} className="heat-layer">
-            <g filter="url(#heat-blur)" opacity=".88">
+            <g filter="url(#heat-blur)" opacity=".78">
               {forecastRegions.map((region) => {
                 const intense = region.currentValue >= 60;
                 const rx = region.id === 'jeju' ? 26 : intense ? 76 : 50;
@@ -123,7 +123,7 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
                 return <ellipse key={region.id} cx={region.x} cy={region.y} rx={rx} ry={ry} fill={`url(#heat-${region.id})`} transform={`rotate(-14 ${region.x} ${region.y})`} />;
               })}
             </g>
-            <g filter="url(#heat-core)" opacity=".62">
+            <g filter="url(#heat-core)" opacity=".5">
               {forecastRegions.map((region) => {
                 const radius = region.id === 'jeju' ? 10 : region.currentValue >= 60 ? 24 : 16;
                 return <circle key={region.id} cx={region.x} cy={region.y} r={radius} fill={`url(#heat-${region.id})`} />;
