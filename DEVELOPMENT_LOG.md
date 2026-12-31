@@ -206,3 +206,22 @@ npm run build      PASS (Vite 6.4.6, 1945 modules)
 ```
 
 이전 세션의 고정 레이아웃과 압축 스타일은 현재 코드에 없으므로, 위 빌드 성공을 해당 변경사항의 검증으로 사용해서는 안 된다.
+
+## 2026-12-31 지도 탭 320×568 잘림 수정
+
+이전 세션은 `320×568`에서 서울 팝업이 검색 바에 가리고 제주 라벨이 예보 카드에 잘린다는 지점까지 찾고 플랫폼 한도로 종료됐다. 이번 세션은 그 지점부터 이어받았다.
+
+- **원인:** `.map-canvas`가 `56vh`(짧은 화면)와 `aspect-ratio`(그 외)로 고정 높이를 쓰고, `.forecast-slider`가 `margin: -8px 2px 0`(짧은 화면 `-4px`)으로 지도 위를 덮었다. 탭 내용 높이가 탭 높이와 1~2px 차이로 맞물려 스크롤이 생기고, 지도 하단의 제주 라벨과 서울 팝업이 각각 예보 카드·검색 바 아래로 밀렸다.
+- **수정:** `.map-tab`을 `display: flex; flex-direction: column; overflow: hidden`으로 바꾸고 헤더·예보 카드를 `flex: none`, `.map-canvas`를 `flex: 1 1 auto; min-height: 0`으로 두어 지도가 남은 높이를 전부 받게 했다. `56vh`·`aspect-ratio` 고정 높이를 지우고 짧은 화면에서는 예보 카드 음수 마진을 `0`, 지도 하단 여백을 `6px`로 바꿨다. 마커 좌표는 캔버스 대비 백분율 그대로라 지형과의 정렬은 바뀌지 않는다.
+- **검증 스크립트:** `dust-fixed-check.mjs`에 지도 탭 전용 검사를 넣었다. 지도 탭은 `overflow-y: hidden`이면서 `scrollHeight <= clientHeight`여야 하고, 8개 마커와 팝업이 탭 좌우·상단 밖으로 나가지 않으며 예보 카드 상단에 가리지 않아야 한다.
+
+검증 결과(커밋 `d0aa62c`):
+
+```text
+npm run typecheck   PASS
+npm run build       PASS
+npm run test:data   PASS
+npm run test:mobile 샌드박스 실행 불가 (Chromium 시스템 라이브러리 없음)
+```
+
+브라우저 실측은 PR의 `CI`·`Screenshots` 워크플로에서 확인해야 한다. 실패하면 `dust-fixed-check.mjs`가 출력하는 `320x568 지도: canvas=…, card=…, popup=…, markers=…` 줄이 다음 세션의 시작점이다.
