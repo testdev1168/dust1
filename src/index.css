@@ -796,6 +796,9 @@ input:focus-visible {
 }
 
 .map-tab {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding-right: 14px;
   padding-left: 14px;
 }
@@ -804,6 +807,7 @@ input:focus-visible {
   position: relative;
   z-index: 40;
   display: flex;
+  flex: none;
   gap: 9px;
   height: 48px;
   margin-bottom: 4px;
@@ -886,8 +890,9 @@ input:focus-visible {
 .map-canvas {
   position: relative;
   width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
   max-height: 590px;
-  aspect-ratio: 360 / 520;
 }
 
 .korea-map {
@@ -1022,6 +1027,7 @@ input:focus-visible {
 .forecast-slider {
   position: relative;
   z-index: 10;
+  flex: none;
   margin: -8px 2px 0;
   padding: 15px 16px 13px;
   border-radius: 22px;
@@ -1856,13 +1862,11 @@ input:focus-visible {
   }
 
   .map-canvas {
-    height: 56vh;
-    max-height: 430px;
-    aspect-ratio: auto;
+    margin-bottom: 6px;
   }
 
   .forecast-slider {
-    margin-top: -4px;
+    margin-top: 0;
     padding: 10px 14px;
   }
 
