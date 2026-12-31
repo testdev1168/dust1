@@ -225,3 +225,19 @@ npm run test:mobile 샌드박스 실행 불가 (Chromium 시스템 라이브러�
 ```
 
 브라우저 실측은 PR의 `CI`·`Screenshots` 워크플로에서 확인해야 한다. 실패하면 `dust-fixed-check.mjs`가 출력하는 `320x568 지도: canvas=…, card=…, popup=…, markers=…` 줄이 다음 세션의 시작점이다.
+
+### PR #12 CI 실측 (지도 탭)
+
+`verify` job의 `npm run test:mobile` 출력이다. 지도 탭은 320×568부터 800×900까지 모두 `tab=466/466`처럼 `scrollHeight`가 `clientHeight`와 같아 넘침이 없고, 제주 마커 하단이 예보 카드 상단보다 항상 위에 있다.
+
+```text
+320x568 지도: canvas=56.0~377.5, card=383.5, popup=146.6~207.6, markers=서울:253/인천:255/춘천:241/대전:289/광주:327/대구:305/부산:326/제주:379
+360x640 지도: canvas=56.0~449.5, card=455.5, popup=186.3~247.3, markers=… 제주:448
+390x844 지도: canvas=74.0~640.5, card=632.5, popup=299.6~360.6, markers=… 제주:630
+480x800 지도: canvas=74.0~596.5, card=588.5, popup=275.3~336.3, markers=… 제주:588
+800x900 지도: canvas=99.0~673.5, card=665.5, popup=329.0~390.0, markers=… 제주:663
+20개 뷰포트 화면 검증 통과
+```
+
+- `CI`(verify) run `52875480311` PASS, `Screenshots`(capture) run `52875480288` PASS.
+- `map-320x568.png`·`map-390x844.png` 아티팩트 확인: 서울 팝업이 검색 바 아래에 온전히 보이고, 제주 `18` 라벨이 예보 카드 위에 남는다.
