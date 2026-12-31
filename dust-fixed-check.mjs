@@ -115,7 +115,7 @@ try {
         for (const marker of clipping.markers) {
           if (marker.selected) continue;
           const overlapsPopup = marker.left < clipping.popup.right - 1 && marker.right > clipping.popup.left + 1 && marker.top < clipping.popup.bottom - 1 && marker.bottom > clipping.popup.top + 1;
-          check(!overlapsPopup, `${label}: 지도 팝업이 ${marker.name} 마커를 가림`);
+          check(!overlapsPopup, `${label}: 지도 팝업이 ${marker.name} 마커를 가림 (popup=${clipping.popup.left.toFixed(1)},${clipping.popup.top.toFixed(1)}~${clipping.popup.right.toFixed(1)},${clipping.popup.bottom.toFixed(1)} / marker=${marker.left.toFixed(1)},${marker.top.toFixed(1)}~${marker.right.toFixed(1)},${marker.bottom.toFixed(1)})`);
         }
         for (const marker of clipping.markers) {
           check(marker.left >= clipping.tab.left - 1 && marker.right <= clipping.tab.right + 1, `${label}: ${marker.name} 마커가 가로로 잘림`);

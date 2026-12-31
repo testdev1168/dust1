@@ -1727,6 +1727,10 @@ input:focus-visible {
     padding-left: 14px;
   }
 
+  .map-popup[data-region='seoul'] {
+    translate: -80% -125%;
+  }
+
   .header-actions {
     gap: 5px;
   }
