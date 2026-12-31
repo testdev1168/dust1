@@ -79,6 +79,37 @@ try {
         `${label}: 탭 내부 스크롤 없음 (${metrics.tabOverflowY}, ${metrics.tabClientHeight}/${metrics.tabScrollHeight})`,
       );
 
+      if (tab === '지도') {
+        const mapLayout = await page.evaluate(() => {
+          const tabBox = document.querySelector('.tab-page').getBoundingClientRect();
+          const canvas = document.querySelector('.map-canvas').getBoundingClientRect();
+          const header = document.querySelector('.map-header').getBoundingClientRect();
+          const card = document.querySelector('.forecast-slider').getBoundingClientRect();
+          const markers = Array.from(document.querySelectorAll('.map-marker'));
+          const pick = (name) => {
+            const node = markers.find((marker) => (marker.getAttribute('aria-label') ?? '').startsWith(name));
+            return node ? node.getBoundingClientRect() : null;
+          };
+          const jeju = pick('제주');
+          const seoul = pick('서울');
+          return {
+            canvasCoversTab: canvas.left <= tabBox.left + 1 && canvas.right >= tabBox.right - 1 && canvas.top <= tabBox.top + 1 && canvas.bottom >= tabBox.bottom - 1,
+            jejuBottom: jeju ? jeju.bottom : null,
+            seoulTop: seoul ? seoul.top : null,
+            cardTop: card.top,
+            headerBottom: header.bottom,
+            markersOutside: markers.filter((marker) => {
+              const box = marker.getBoundingClientRect();
+              return box.left < tabBox.left - 1 || box.right > tabBox.right + 1;
+            }).map((marker) => marker.getAttribute('aria-label')),
+          };
+        });
+        check(mapLayout.canvasCoversTab, `${label}: 지도 캔버스가 탭 전체를 덮지 않음`);
+        check(mapLayout.jejuBottom !== null && mapLayout.jejuBottom <= mapLayout.cardTop - 1, `${label}: 제주 마커가 예보 카드에 가림 (${mapLayout.jejuBottom?.toFixed(1)} > ${mapLayout.cardTop.toFixed(1)})`);
+        check(mapLayout.seoulTop !== null && mapLayout.seoulTop >= mapLayout.headerBottom + 1, `${label}: 서울 마커가 검색 헤더에 가림 (${mapLayout.seoulTop?.toFixed(1)} < ${mapLayout.headerBottom.toFixed(1)})`);
+        check(mapLayout.markersOutside.length === 0, `${label}: 탭 가로 경계를 벗어난 마커 ${mapLayout.markersOutside.join(', ')}`);
+      }
+
       const reach = await page.evaluate(() => {
         const tabPage = document.querySelector('.tab-page');
         tabPage.scrollTop = tabPage.scrollHeight;

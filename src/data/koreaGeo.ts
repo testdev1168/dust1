@@ -24,9 +24,9 @@ export function project(lon: number, lat: number): { x: number; y: number } {
 }
 
 export const MAP_WINDOW = {
-  centerLon: 127.505,
-  centerLat: 35.75,
-  latSpan: 7.0,
+  centerLon: 127.32,
+  centerLat: 35.65,
+  latSpan: 7.54,
 };
 
 export function createMapBox(aspect: number): MapBox {
