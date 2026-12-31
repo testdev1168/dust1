@@ -1,4 +1,6 @@
 import { averageBySido, extractItems, isAirQualityResult, listRequestedSido, mergeRegionValues, readResultCode } from '../src/data/airkoreaParse.ts';
+import { MAP_VIEW, SOUTH_KOREA_COUNTIES, SOUTH_KOREA_PROVINCES, project } from '../src/data/koreaGeo.ts';
+import { NORTH_KOREA_PATH } from '../src/data/koreaPeninsulaNorth.ts';
 import {
   NOTIFICATION_SLOTS,
   appendSent,
@@ -92,9 +94,21 @@ equal('readLog drops unknown kinds', readLog(JSON.stringify({ date: '2026-12-30'
 equal('readLog survives broken json', readLog('{oops', at(8, 30)), { date: '2026-12-30', sent: [] });
 equal('appendSent dedupes', appendSent({ date: '2026-12-30', sent: ['commute'] }, ['commute', 'stock'], at(9, 0)).sent, ['commute', 'stock']);
 
+const pathPoints = (path) => (path.match(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g) ?? []).map((pair) => pair.split(' ').map(Number));
+const allProvincePoints = SOUTH_KOREA_PROVINCES.flatMap((province) => pathPoints(province.path));
+
+check('province count is 17', SOUTH_KOREA_PROVINCES.length === 17);
+check('province names filled', SOUTH_KOREA_PROVINCES.every((province) => province.name.length > 1 && province.path.startsWith('M') && province.path.endsWith('Z')));
+check('province paths carry detail', allProvincePoints.length > 2000);
+check('province paths stay in view', allProvincePoints.every(([x, y]) => x > -5 && x < MAP_VIEW.width + 5 && y > -5 && y < MAP_VIEW.height + 5));
+check('county path exists', SOUTH_KOREA_COUNTIES.length > 20000 && SOUTH_KOREA_COUNTIES.startsWith('M'));
+check('north context path exists', NORTH_KOREA_PATH.startsWith('M') && NORTH_KOREA_PATH.endsWith('Z'));
+equal('project seoul', project(126.978, 37.5665), { x: 158.1, y: 286.6 });
+equal('project jeju', project(126.5312, 33.4996), { x: 140.2, y: 494.2 });
+
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
 }
 
-console.log('data checks PASS (airkorea parse, region merge, notification schedule)');
+console.log('data checks PASS (airkorea parse, region merge, notification schedule, geo paths)');

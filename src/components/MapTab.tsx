@@ -2,7 +2,24 @@ import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MapPin, Search, SlidersHorizontal, VenetianMask } from 'lucide-react';
 import { AIR_LEVEL_CONFIG, getAirLevel, getForecastValue, getRecommendation, type RegionAirQuality, type UserType } from '../data/airQuality';
-import { MAP_VIEW, NORTH_KOREA_PATH, SOUTH_KOREA_PROVINCES } from '../data/koreaGeo';
+import { MAP_VIEW, SOUTH_KOREA_COUNTIES, SOUTH_KOREA_PROVINCES } from '../data/koreaGeo';
+import { NORTH_KOREA_PATH } from '../data/koreaPeninsulaNorth';
+
+const pseudoRandom = (seed: number) => {
+  const raw = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return raw - Math.floor(raw);
+};
+
+const WIND_STREAKS = Array.from({ length: 30 }, (_, index) => ({
+  x: -60 + pseudoRandom(index + 1) * 470,
+  y: 30 + pseudoRandom(index + 7) * 470,
+  length: 14 + pseudoRandom(index + 13) * 54,
+  opacity: 0.2 + pseudoRandom(index + 19) * 0.55,
+  duration: 7 + pseudoRandom(index + 29) * 7,
+  delay: -pseudoRandom(index + 37) * 14,
+}));
+
+const HEAT_RADIUS: Record<string, number> = { jeju: 54, chuncheon: 70 };
 
 export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; userType: UserType }) {
   const [selectedId, setSelectedId] = useState('seoul');
@@ -46,32 +63,64 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
       <div className="map-canvas">
         <svg className="korea-map" viewBox={`0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
           <defs>
-            <linearGradient id="land-gradient" x1="0" y1="0" x2="1" y2="1">
-              <stop stopColor="#3B3D3D" stopOpacity=".72" />
-              <stop offset="1" stopColor="#1D2224" stopOpacity=".9" />
+            <linearGradient id="land-gradient" x1="0" y1="0" x2="0.35" y2="1">
+              <stop stopColor="#4A5154" stopOpacity=".82" />
+              <stop offset=".46" stopColor="#2E3538" stopOpacity=".9" />
+              <stop offset="1" stopColor="#191F22" stopOpacity=".96" />
             </linearGradient>
-            <filter id="map-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="14" /></filter>
+            <linearGradient id="context-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#2A3033" stopOpacity=".5" />
+              <stop offset="1" stopColor="#171C1F" stopOpacity=".62" />
+            </linearGradient>
+            <filter id="heat-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="11" /></filter>
+            <filter id="map-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16" /></filter>
             <filter id="marker-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            <filter id="terrain-relief" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.019" numOctaves="5" seed="9" result="noise" />
+              <feDiffuseLighting in="noise" lightingColor="#B9C2BE" surfaceScale="2.6" diffuseConstant="1">
+                <feDistantLight azimuth="318" elevation="56" />
+              </feDiffuseLighting>
+            </filter>
+            <clipPath id="land-clip">
+              <path d={NORTH_KOREA_PATH} />
+              {SOUTH_KOREA_PROVINCES.map((province) => <path key={province.name} d={province.path} />)}
+            </clipPath>
             {forecastRegions.map((region) => {
               const color = AIR_LEVEL_CONFIG[getAirLevel(region.currentValue)].color;
-              return <radialGradient id={`heat-${region.id}`} key={region.id}><stop offset="0%" stopColor={color} stopOpacity=".82" /><stop offset="45%" stopColor={color} stopOpacity=".34" /><stop offset="100%" stopColor={color} stopOpacity="0" /></radialGradient>;
+              return <radialGradient id={`heat-${region.id}`} key={region.id}><stop offset="0%" stopColor={color} stopOpacity=".62" /><stop offset="42%" stopColor={color} stopOpacity=".26" /><stop offset="100%" stopColor={color} stopOpacity="0" /></radialGradient>;
             })}
           </defs>
-          <path d={NORTH_KOREA_PATH} fill="#24282A" fillOpacity=".42" stroke="#777" strokeOpacity=".16" strokeWidth=".8" />
+
+          <path className="map-context" d={NORTH_KOREA_PATH} fill="url(#context-gradient)" stroke="#8E9497" strokeOpacity=".2" strokeWidth=".7" />
           <g className="map-land">
             {SOUTH_KOREA_PROVINCES.map((province) => (
-              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#8B8D8C" strokeOpacity=".34" strokeWidth=".8" strokeLinejoin="round" />
+              <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#9AA1A0" strokeOpacity=".34" strokeWidth=".65" strokeLinejoin="round" />
             ))}
           </g>
-          <g filter="url(#map-blur)">
-            {forecastRegions.map((region) => <circle key={region.id} cx={region.x} cy={region.y} r={region.id === 'jeju' ? 38 : 62} fill={`url(#heat-${region.id})`} />)}
+          <g className="map-terrain" clipPath="url(#land-clip)" aria-hidden="true">
+            <rect x="-20" y="-20" width={MAP_VIEW.width + 40} height={MAP_VIEW.height + 40} filter="url(#terrain-relief)" />
           </g>
+          <path className="map-counties" d={SOUTH_KOREA_COUNTIES} />
+
+          <g className="map-heat" filter="url(#heat-soft)">
+            {forecastRegions.map((region) => (
+              <circle key={region.id} cx={region.x} cy={region.y} r={HEAT_RADIUS[region.id] ?? 92} fill={`url(#heat-${region.id})`} />
+            ))}
+          </g>
+
           {wind && (
-            <g className="wind-streams" fill="none" stroke="var(--accent)" strokeWidth="1.2" strokeLinecap="round">
-              {Array.from({ length: 12 }, (_, index) => {
-                const y = 120 + index * 27;
-                return <path key={index} d={`M-50 ${y} C70 ${y - 24}, 190 ${y + 22}, 410 ${y - 8}`} style={{ animationDelay: `${-index * 0.7}s` }} />;
-              })}
+            <g className="map-wind" aria-hidden="true">
+              {WIND_STREAKS.map((streak, index) => (
+                <line
+                  key={index}
+                  className="wind-streak"
+                  x1={streak.x}
+                  y1={streak.y}
+                  x2={streak.x + streak.length}
+                  y2={streak.y - streak.length * 0.36}
+                  style={{ animationDuration: `${streak.duration}s`, animationDelay: `${streak.delay}s`, '--wind-opacity': streak.opacity } as CSSProperties}
+                />
+              ))}
             </g>
           )}
         </svg>
