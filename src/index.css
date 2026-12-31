@@ -137,8 +137,8 @@ input:focus-visible {
 .app-shell[data-tab='map'] {
   --accent: #F59E0B;
   --accent-rgb: 245, 158, 11;
-  --bg-base: #111315;
-  --bg-mesh: radial-gradient(ellipse at 45% 32%, rgba(245, 158, 11, .08), transparent 48%), linear-gradient(180deg, #111315, #08090A);
+  --bg-base: #10171A;
+  --bg-mesh: radial-gradient(ellipse at 12% 42%, rgba(239, 68, 68, .12), transparent 42%), radial-gradient(ellipse at 52% 36%, rgba(245, 158, 11, .07), transparent 54%), linear-gradient(180deg, #151B1D, #0C1114 75%, #080D10);
 }
 
 .ambient-orb {
@@ -806,19 +806,29 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding-right: 14px;
-  padding-left: 14px;
-  background: radial-gradient(ellipse at 42% 38%, rgba(245, 158, 11, .07), transparent 52%), #111315;
+  padding: 0;
+  background: radial-gradient(ellipse at 12% 42%, rgba(239, 68, 68, .12), transparent 42%), radial-gradient(ellipse at 52% 36%, rgba(245, 158, 11, .07), transparent 54%), linear-gradient(180deg, #151B1D, #0C1114 75%, #080D10);
+}
+
+.map-tab::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, .32);
+  content: '';
+  pointer-events: none;
 }
 
 .map-header {
-  position: relative;
+  position: absolute;
   z-index: 40;
+  top: max(12px, env(safe-area-inset-top));
+  right: 14px;
+  left: 14px;
   display: flex;
-  flex: none;
   gap: 9px;
   height: 48px;
-  margin-bottom: 4px;
+  margin: 0;
 }
 
 .map-search {
@@ -896,11 +906,10 @@ input:focus-visible {
 }
 
 .map-canvas {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   min-height: 0;
-  flex: 1 1 auto;
-  max-height: 590px;
 }
 
 .korea-map {
@@ -908,75 +917,96 @@ input:focus-visible {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .25));
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .35));
 }
 
 .wind-streams path {
-  stroke-dasharray: 3 14;
-  stroke-opacity: .18;
+  stroke-dasharray: 2 11;
+  stroke-opacity: .2;
   animation: windDash 5.5s linear infinite;
 }
 
 .map-land {
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .28));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35));
+}
+
+.heat-layer {
+  mix-blend-mode: screen;
 }
 
 .map-marker {
   position: absolute;
   z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 3px 5px;
+  display: block;
+  padding: 3px 4px;
   color: white;
-  text-align: center;
-  text-shadow: 0 2px 5px #000;
+  text-align: left;
+  text-shadow: 0 1px 4px #000, 0 0 8px #000;
   white-space: nowrap;
-  transform: translate(-50%, -50%);
-  transition: transform .2s ease;
+  transform: translate(-7px, -50%);
 }
 
 .map-marker:hover,
 .map-marker.selected {
   z-index: 7;
-  transform: translate(-50%, -50%) scale(1.08);
 }
 
 .marker-head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .marker-head > i {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   flex: none;
   border-radius: 50%;
 }
 
+.marker-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .map-marker strong {
-  color: rgba(255, 255, 255, .78);
-  font-size: 10px;
+  color: rgba(255, 255, 255, .82);
+  font-size: 9px;
   font-weight: 500;
+  line-height: 1.2;
 }
 
 .map-marker small {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.15;
 }
 
-.map-marker.selected > small,
-.map-marker.selected strong {
+.map-marker[data-region='incheon'] {
+  transform: translate(calc(-100% + 7px), -50%);
+}
+
+.map-marker[data-region='incheon'] .marker-head {
+  flex-direction: row-reverse;
+}
+
+.map-marker[data-region='incheon'] .marker-copy {
+  align-items: flex-end;
+}
+
+.map-marker.selected {
+  transform: translate(-8px, -50%);
+}
+
+.map-marker.selected .marker-copy {
   display: none;
 }
 
 .map-marker.selected .marker-head > i {
-  width: 8px;
-  height: 8px;
-  outline: 3px solid rgba(255, 255, 255, .16);
+  width: 9px;
+  height: 9px;
+  outline: 3px solid rgba(255, 255, 255, .2);
   outline-offset: 2px;
 }
 
@@ -986,12 +1016,12 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
-  padding: 7px 10px 8px;
+  gap: 2px;
+  padding: 6px 9px 7px;
   border-color: rgba(var(--accent-rgb), .25);
-  border-radius: 12px;
-  background: rgba(35, 31, 27, .82);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 20px rgba(var(--accent-rgb), .1);
+  border-radius: 10px;
+  background: rgba(42, 35, 28, .78);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .32), 0 0 16px rgba(var(--accent-rgb), .08);
   white-space: nowrap;
   pointer-events: none;
   translate: -50% -125%;
@@ -1006,7 +1036,7 @@ input:focus-visible {
   align-items: center;
   gap: 3px;
   color: rgba(255, 255, 255, .62);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 500;
 }
 
@@ -1021,14 +1051,14 @@ input:focus-visible {
 }
 
 .popup-body > b {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -.4px;
 }
 
 .popup-body > em {
   color: rgba(255, 255, 255, .3);
-  font-size: 10px;
+  font-size: 9px;
   font-style: normal;
 }
 
@@ -1037,17 +1067,19 @@ input:focus-visible {
   align-items: center;
   gap: 4px;
   color: rgba(255, 255, 255, .75);
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .forecast-slider {
-  position: relative;
+  position: absolute;
   z-index: 10;
-  flex: none;
-  margin: -8px 2px 0;
-  padding: 12px 14px 11px;
-  border-radius: 20px;
-  background: rgba(28, 29, 30, .84);
+  right: 14px;
+  bottom: 8px;
+  left: 14px;
+  margin: 0;
+  padding: 10px 14px 9px;
+  border-radius: 16px;
+  background: rgba(27, 30, 32, .78);
 }
 
 .forecast-slider input {
@@ -1722,7 +1754,7 @@ input:focus-visible {
 }
 
 @media (max-width: 370px) {
-  .tab-page {
+  .tab-page:not(.map-tab) {
     padding-right: 14px;
     padding-left: 14px;
   }
@@ -1877,7 +1909,16 @@ input:focus-visible {
     padding: 12px;
   }
 
+  .map-tab {
+    padding: max(12px, env(safe-area-inset-top)) 14px 4px;
+  }
+
   .map-header {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    flex: none;
     height: 42px;
     margin-bottom: 2px;
   }
@@ -1888,11 +1929,21 @@ input:focus-visible {
   }
 
   .map-canvas {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
     margin-bottom: 6px;
   }
 
   .forecast-slider {
-    margin-top: 0;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    flex: none;
+    margin: 0 2px;
     padding: 10px 14px;
   }
 

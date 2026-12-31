@@ -8,7 +8,19 @@ const SLIDER_STOPS = [0, 3, 6, 12, 18, 24];
 
 function getMapColor(value: number): string {
   const level = getAirLevel(value);
-  return level === 'very-bad' ? '#FB923C' : AIR_LEVEL_CONFIG[level].color;
+  if (level === 'very-bad') return '#FB923C';
+  if (value >= 60) return '#F87171';
+  if (level === 'bad') return '#FBBF24';
+  return AIR_LEVEL_CONFIG[level].color;
+}
+
+function getHeatColors(value: number): [string, string, string] {
+  const level = getAirLevel(value);
+  if (level === 'very-bad') return ['#FFE0B2', '#FB923C', '#EF4444'];
+  if (value >= 60) return ['#FDE68A', '#F59E0B', '#EF4444'];
+  if (level === 'bad') return ['#FEF3C7', '#FBBF24', '#D97706'];
+  if (level === 'moderate') return ['#D1FAE5', '#34D399', '#059669'];
+  return ['#E0F2FE', '#38BDF8', '#0284C7'];
 }
 
 export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; userType: UserType }) {
@@ -54,49 +66,77 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
       <div className="map-canvas">
         <svg className="korea-map" viewBox={`0 0 ${MAP_VIEW.width} ${MAP_VIEW.height}`} preserveAspectRatio="none" role="img" aria-label="전국 미세먼지 지도">
           <defs>
-            <linearGradient id="land-gradient" x1="0" y1="0" x2="1" y2="1">
-              <stop stopColor="#303536" stopOpacity=".78" />
-              <stop offset="1" stopColor="#171C1E" stopOpacity=".94" />
+            <linearGradient id="land-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop stopColor="#465050" stopOpacity=".96" />
+              <stop offset=".45" stopColor="#303839" stopOpacity=".98" />
+              <stop offset="1" stopColor="#1B2224" stopOpacity=".98" />
             </linearGradient>
-            <filter id="land-texture" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency=".065 .12" numOctaves="3" seed="12" result="noise" />
-              <feColorMatrix in="noise" type="saturate" values="0" result="mono" />
+            <linearGradient id="north-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop stopColor="#364042" stopOpacity=".72" />
+              <stop offset="1" stopColor="#1B2325" stopOpacity=".42" />
+            </linearGradient>
+            <filter id="land-relief" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".08 .14" numOctaves="4" seed="12" result="noise" />
+              <feDiffuseLighting in="noise" lightingColor="#C5CECC" surfaceScale="1.8" diffuseConstant="1.1" result="light">
+                <feDistantLight azimuth="225" elevation="42" />
+              </feDiffuseLighting>
+              <feComposite in="light" in2="SourceGraphic" operator="in" result="relief" />
+              <feBlend in="SourceGraphic" in2="relief" mode="soft-light" result="lit" />
+              <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="grain" />
+              <feColorMatrix in="grain" type="saturate" values="0" result="mono" />
               <feComponentTransfer in="mono" result="faint">
-                <feFuncA type="linear" slope=".2" />
+                <feFuncA type="linear" slope=".16" />
               </feComponentTransfer>
-              <feComposite in="faint" in2="SourceGraphic" operator="in" result="texture" />
-              <feBlend in="SourceGraphic" in2="texture" mode="soft-light" />
+              <feComposite in="faint" in2="SourceGraphic" operator="in" result="grain-clip" />
+              <feBlend in="lit" in2="grain-clip" mode="soft-light" />
             </filter>
-            <filter id="map-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6" /></filter>
+            <filter id="heat-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
+            <filter id="heat-core" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" /></filter>
             {forecastRegions.map((region) => {
-              const color = getMapColor(region.currentValue);
-              return <radialGradient id={`heat-${region.id}`} key={region.id}><stop offset="0%" stopColor={color} stopOpacity=".72" /><stop offset="38%" stopColor={color} stopOpacity=".22" /><stop offset="100%" stopColor={color} stopOpacity="0" /></radialGradient>;
+              const [core, middle, outer] = getHeatColors(region.currentValue);
+              return (
+                <radialGradient id={`heat-${region.id}`} key={region.id}>
+                  <stop offset="0%" stopColor={core} stopOpacity=".95" />
+                  <stop offset="25%" stopColor={middle} stopOpacity=".72" />
+                  <stop offset="55%" stopColor={outer} stopOpacity=".34" />
+                  <stop offset="100%" stopColor={outer} stopOpacity="0" />
+                </radialGradient>
+              );
             })}
           </defs>
           <g transform={MAP_TRANSFORM_ATTR}>
-            <path d={NORTH_KOREA_PATH} fill="url(#land-gradient)" fillOpacity=".48" opacity=".52" stroke="#777" strokeOpacity=".14" strokeWidth=".5" filter="url(#land-texture)" />
+            <path d={NORTH_KOREA_PATH} fill="url(#north-gradient)" opacity=".46" stroke="#89918F" strokeOpacity=".2" strokeWidth=".45" vectorEffect="non-scaling-stroke" filter="url(#land-relief)" />
             <g className="map-land">
-              <g filter="url(#land-texture)">
+              <g filter="url(#land-relief)">
                 {SOUTH_KOREA_PROVINCES.map((province) => (
-                  <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#8B9494" strokeOpacity=".32" strokeWidth=".5" strokeLinejoin="round" />
+                  <path key={province.name} d={province.path} fill="url(#land-gradient)" stroke="#A7B0AE" strokeOpacity=".38" strokeWidth=".55" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                 ))}
               </g>
             </g>
           </g>
-          <g transform={MAP_TRANSFORM_ATTR}>
-            <g filter="url(#map-blur)" opacity=".48">
-              {forecastRegions.map((region) => <circle key={region.id} cx={region.x} cy={region.y} r={region.id === 'jeju' ? 20 : 32} fill={`url(#heat-${region.id})`} />)}
+          <g transform={MAP_TRANSFORM_ATTR} className="heat-layer">
+            <g filter="url(#heat-blur)" opacity=".88">
+              {forecastRegions.map((region) => {
+                const intense = region.currentValue >= 60;
+                const rx = region.id === 'jeju' ? 26 : intense ? 76 : 50;
+                const ry = region.id === 'jeju' ? 17 : intense ? 54 : 36;
+                return <ellipse key={region.id} cx={region.x} cy={region.y} rx={rx} ry={ry} fill={`url(#heat-${region.id})`} transform={`rotate(-14 ${region.x} ${region.y})`} />;
+              })}
             </g>
-            <g opacity=".34">
-              {forecastRegions.map((region) => <circle key={region.id} cx={region.x} cy={region.y} r={region.id === 'jeju' ? 10 : 16} fill={`url(#heat-${region.id})`} />)}
+            <g filter="url(#heat-core)" opacity=".62">
+              {forecastRegions.map((region) => {
+                const radius = region.id === 'jeju' ? 10 : region.currentValue >= 60 ? 24 : 16;
+                return <circle key={region.id} cx={region.x} cy={region.y} r={radius} fill={`url(#heat-${region.id})`} />;
+              })}
             </g>
           </g>
           {wind && (
-            <g className="wind-streams" fill="none" stroke="#D99A55" strokeWidth=".65" strokeLinecap="round">
-              {Array.from({ length: 14 }, (_, index) => {
-                const y = 160 + index * 20;
-                const endX = 210 + (index % 5) * 18;
-                return <path key={index} d={`M ${-45 + (index % 4) * 14} ${y} C 35 ${y - 30}, 135 ${y + 16}, ${endX} ${y - 24}`} style={{ animationDelay: `${-index * 0.37}s`, animationDuration: `${5 + (index % 4) * 0.7}s`, strokeOpacity: 0.12 + (index % 3) * 0.04 }} />;
+            <g className="wind-streams" fill="none" stroke="#E8A25D" strokeWidth=".55" strokeLinecap="round">
+              {Array.from({ length: 20 }, (_, index) => {
+                const y = 150 + (index % 11) * 20;
+                const startX = -35 + (index % 4) * 16;
+                const endX = 160 + (index % 5) * 20;
+                return <path key={index} d={`M ${startX} ${y} C 30 ${y - 20}, 95 ${y + 14}, ${endX} ${y - 16}`} style={{ animationDelay: `${-index * 0.31}s`, animationDuration: `${5 + (index % 4) * 0.7}s`, strokeOpacity: 0.12 + (index % 3) * 0.04 }} />;
               })}
             </g>
           )}
@@ -110,12 +150,15 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
               type="button"
               key={region.id}
               className={`map-marker ${selected.id === region.id ? 'selected' : ''}`}
+              data-region={region.id}
               style={{ left: `${(point.x / MAP_VIEW.width) * 100}%`, top: `${(point.y / MAP_VIEW.height) * 100}%` }}
               onClick={() => setSelectedId(region.id)}
               aria-label={`${region.name} ${region.currentValue}`}
             >
-              <span className="marker-head"><i style={{ background: color, boxShadow: `0 0 12px ${color}` }} /><strong>{region.name}</strong></span>
-              <small style={{ color }}>{region.currentValue}</small>
+              <span className="marker-head">
+                <i style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+                <span className="marker-copy"><strong>{region.name}</strong><small style={{ color }}>{region.currentValue}</small></span>
+              </span>
             </button>
           );
         })}
@@ -125,7 +168,7 @@ export function MapTab({ regions, userType }: { regions: RegionAirQuality[]; use
             key={`${selected.id}-${hour}`}
             className="map-popup glass-card"
             data-region={selected.id}
-            style={{ left: `${Math.min(82, Math.max(18, (selectedPoint.x / MAP_VIEW.width) * 100))}%`, top: `${(selectedPoint.y / MAP_VIEW.height) * 100}%`, borderColor: `${selectedColor}55` }}
+            style={{ left: `${Math.min(82, Math.max(18, (selectedPoint.x / MAP_VIEW.width) * 100))}%`, top: `${(selectedPoint.y / MAP_VIEW.height) * 100}%`, borderColor: `${selectedColor}45` }}
             initial={{ opacity: 0, y: 8, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.94 }}
