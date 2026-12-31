@@ -14,7 +14,10 @@ npm run dev
 ```bash
 npm run typecheck
 npm run build
+npm run test:map
 ```
+
+`npm run test:map`은 Chromium 없이 동작합니다. Vite SSR 로더로 `src/data`의 실제 모듈을 읽어 8개 지역 마커가 자기 시/도 경계 안에 있는지, 5개 탭 크기에서 제주·서울 마커가 예보 카드·검색 헤더 영역을 침범하지 않는지, 남한 세로 비중과 육지 가로 비중이 참고 이미지 범위에 있는지 검사합니다.
 
 브라우저 검증(`npm run test:mobile`, `npm run screenshots`)은 Chromium이 필요합니다. 두 스크립트는 Chromium의 시스템 라이브러리(`libglib-2.0.so.0` 등)가 없는 환경에서 실행을 즉시 건너뛰고 `[skip]`을 출력합니다. 건너뛴 실행은 검증 통과가 아니며, 실제 브라우저 검증은 PR의 `CI`·`Screenshots` 워크플로에서 수행합니다.
 
