@@ -14,11 +14,11 @@ npm run dev
 ```bash
 npm run typecheck
 npm run build
-npx playwright install chromium
-npm run test:mobile
 ```
 
-`npm run test:mobile`은 Chromium이 필요하므로 로컬 검증 환경에서 실행되지 않을 수 있습니다. 브라우저 검증은 PR의 `CI`·`Screenshots` 워크플로에서 수행합니다.
+브라우저 검증(`npm run test:mobile`, `npm run screenshots`)은 Chromium이 필요합니다. 두 스크립트는 Chromium의 시스템 라이브러리(`libglib-2.0.so.0` 등)가 없는 환경에서 실행을 즉시 건너뛰고 `[skip]`을 출력합니다. 건너뛴 실행은 검증 통과가 아니며, 실제 브라우저 검증은 PR의 `CI`·`Screenshots` 워크플로에서 수행합니다.
+
+강제로 로컬 실행하려면 `ALLOW_LOCAL_BROWSER=1`을 지정합니다. 이때는 `npx playwright install chromium`이 필요하고, 이 설치를 반복하면 세션 한도만 소모됩니다.
 
 ## 화면
 
@@ -33,6 +33,7 @@ npm run test:mobile
 - `src/components/`: 탭별 화면과 공통 UI 컴포넌트
 - `src/hooks/usePersistentState.ts`: 재고·설정·관심 지역 영구 저장
 - `dust-fixed-check.mjs`: 모바일 문서 스크롤·하단 바 겹침·컨트롤 도달 검증
+- `scripts/browser-guard.mjs`: 브라우저 검증 스크립트의 실행 가드. 의존 라이브러리가 없으면 Chromium 실행 전에 종료
 - `public/manifest.webmanifest`, `public/sw.js`: PWA 매니페스트와 오프라인 캐시
 
 에어코리아 OpenAPI를 연결할 때는 `src/data/airQuality.ts`의 `fetchAirQuality`를 실제 fetch 함수로 교체하고 응답을 `RegionAirQuality[]` 형태로 변환하면 됩니다. API 키는 소스에 직접 넣지 말고 환경 변수로 주입하세요.
