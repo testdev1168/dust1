@@ -16,6 +16,7 @@ import {
   fetchAirQuality,
   getAirLevel,
   getRecommendation,
+  withLiveValues,
   type AirLevel,
   type HomeLocation,
   type Product,
@@ -23,6 +24,7 @@ import {
   type UserType,
 } from './data/airQuality';
 import { usePersistentState } from './hooks/usePersistentState';
+import { checkAndNotify, getNotificationPermission, requestNotificationPermission, type NotificationPermissionState } from './lib/notifications';
 import type { NotificationSettings, TabId } from './types';
 
 export default function App() {
@@ -35,16 +37,18 @@ export default function App() {
   const [notifications, setNotifications] = usePersistentState<NotificationSettings>('dust-notifications', { commute: true, leave: true, stock: true });
   const [previewLevel, setPreviewLevel] = useState<AirLevel | null>(null);
   const [purchaseProduct, setPurchaseProduct] = useState<Product | null>(null);
+  const [permission, setPermission] = useState<NotificationPermissionState>(getNotificationPermission);
 
   useEffect(() => {
     let mounted = true;
-    fetchAirQuality().then((data) => {
-      if (mounted) setRegions(data);
-    });
+    fetchAirQuality().then((result) => {
+      if (mounted) setRegions(result.regions);
+    }).catch(() => undefined);
     return () => { mounted = false; };
   }, []);
 
-  const location = locations.find((item) => item.id === selectedLocationId) ?? locations[0] ?? DEFAULT_LOCATIONS[0];
+  const liveLocations = useMemo(() => withLiveValues(locations, regions), [locations, regions]);
+  const location = liveLocations.find((item) => item.id === selectedLocationId) ?? liveLocations[0] ?? DEFAULT_LOCATIONS[0];
   const value = previewLevel ? PREVIEW_VALUES[previewLevel] : location.value;
   const level = getAirLevel(value);
   const recommendation = getRecommendation(value, userType);
@@ -54,6 +58,36 @@ export default function App() {
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', AIR_LEVEL_CONFIG[level].background);
   }, [level]);
+
+  const liveLevel = getAirLevel(location.value);
+  const liveRecommendation = getRecommendation(location.value, userType);
+
+  useEffect(() => {
+    const run = () => {
+      void checkAndNotify({
+        settings: notifications,
+        inventory: safeInventory,
+        air: {
+          locationName: location.name,
+          value: location.value,
+          levelLabel: AIR_LEVEL_CONFIG[liveLevel].label,
+          mask: liveRecommendation.mask,
+        },
+      });
+    };
+    run();
+    const timer = window.setInterval(run, 60000);
+    const onVisible = () => { if (document.visibilityState === 'visible') run(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [notifications, safeInventory, location.name, location.value, liveLevel, liveRecommendation.mask]);
+
+  const requestPermission = useCallback(() => {
+    void requestNotificationPermission().then(setPermission);
+  }, []);
 
   const selectLocation = useCallback((id: string) => {
     setSelectedLocationId(id);
@@ -85,7 +119,7 @@ export default function App() {
           {activeTab === 'home' && (
             <HomeTab
               location={location}
-              locations={locations}
+              locations={liveLocations}
               value={value}
               level={level}
               recommendation={recommendation}
@@ -114,9 +148,11 @@ export default function App() {
               onUserTypeChange={setUserType}
               notifications={notifications}
               onNotificationChange={(key) => setNotifications((current) => ({ ...current, [key]: !current[key] }))}
-              locations={locations}
+              locations={liveLocations}
               onSelectLocation={selectLocation}
               onAddLocation={addLocation}
+              permission={permission}
+              onRequestPermission={requestPermission}
             />
           )}
         </motion.div>

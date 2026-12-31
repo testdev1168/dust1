@@ -10,12 +10,14 @@
 
 ## 대기
 
-- [ ] 에어코리아 OpenAPI 연결. `fetchAirQuality()`(`src/data/airQuality.ts:120`)가 아직 `DEFAULT_REGIONS`를 그대로 반환한다. 공공데이터포털 인증키를 발급받아 실제 fetch로 바꾸고, 등급 판정 로직은 그대로 재사용한다.
-- [ ] 알림 실제 동작. 마이 탭 토글은 `dust-notifications`(`src/App.tsx:35`)에 값만 저장하고 발송·시간 스케줄링이 없다. 출근 08:00, 퇴근 18:00, 재고 부족 세 항목의 실제 알림 경로를 정한다.
+- [ ] 에어코리아 인증키 주입 후 실응답 검증. `VITE_AIRKOREA_API_KEY`가 없으면 `loadAirQuality()`(`src/data/airkorea.ts`)가 더미/캐시로 폴백하므로 아직 실제 응답을 확인하지 못했다. 발급 후 브라우저 CORS 동작과 8개 시도 요청의 일일 한도를 실측한다. CORS가 막히면 `VITE_AIRKOREA_ENDPOINT`에 프록시 URL을 넣는다.
+- [ ] 백그라운드 알림. 현재 알림은 앱이 열려 있거나 다시 보일 때만 발송된다(`src/App.tsx`의 60초 주기 검사). 앱을 닫아도 08:00·18:00에 도착하게 하려면 웹푸시 서버와 구독 등록이 필요하다.
 
 ## 완료
 
 - [x] 참고 이미지 기반 4개 탭 UI 구현 (PR #1)
 - [x] 모바일 문서 스크롤 잠금과 하단 내비게이션 겹침 수정, 5개 viewport 실측 검증 (PR #3)
 - [x] 참고 이미지 기준 UI 정렬. 지도 지형을 시도 경계 GeoJSON 투영으로 교체, 마커·팝업 2단 구성, 마스크·마이 탭 정리 (PR #5)
+- [x] 에어코리아 OpenAPI 계층. `src/data/airkorea.ts`가 인증키 주입 시 8개 시도 평균 PM2.5를 받아 지역값으로 병합하고, 30분 캐시와 더미 폴백을 쓴다. 파싱·평균·병합은 `src/data/airkoreaParse.ts`의 순수 함수이고 `npm run test:data`로 검증한다.
+- [x] 알림 실제 발송. 마이 탭 토글이 Notification 권한을 요청하고, 앱이 열려 있는 동안 60초마다 출근 08:00·퇴근 18:00·재고 부족 규칙을 평가해 서비스 워커로 알림을 띄운다. 하루 1회 중복 방지는 `dust-notification-log`에 기록한다.
 - [x] 브라우저 검증 로컬 실행 가드. `scripts/browser-guard.mjs`가 의존 라이브러리를 확인해 없으면 Chromium 실행 전에 건너뛰고, `CI`에서만 실제 실행한다

@@ -1,4 +1,8 @@
+import { loadAirQuality } from './airkorea';
+import type { AirQualityResult } from './airkoreaParse';
 import { project } from './koreaGeo';
+
+export type { AirQualityResult } from './airkoreaParse';
 
 export type AirLevel = 'good' | 'moderate' | 'bad' | 'very-bad';
 export type UserType = 'general' | 'sensitive' | 'runner';
@@ -15,6 +19,7 @@ export interface HomeLocation {
   id: string;
   name: string;
   value: number;
+  regionId?: string;
 }
 
 export interface Product {
@@ -61,7 +66,7 @@ export const DEFAULT_REGIONS: RegionAirQuality[] = [
 ];
 
 export const DEFAULT_LOCATIONS: HomeLocation[] = [
-  { id: 'samseong', name: '삼성동', value: 85 },
+  { id: 'samseong', name: '삼성동', value: 85, regionId: 'seoul' },
   { id: 'pangyo', name: '판교', value: 38 },
 ];
 
@@ -117,6 +122,16 @@ export function createHourlyForecast(value: number) {
   return labels.map((label, index) => ({ label, value: Math.max(0, value + offsets[index]) }));
 }
 
-export async function fetchAirQuality(): Promise<RegionAirQuality[]> {
-  return DEFAULT_REGIONS;
+export function resolveLocationValue(location: HomeLocation, regions: RegionAirQuality[]): number {
+  if (!location.regionId) return location.value;
+  const region = regions.find((item) => item.id === location.regionId);
+  return region ? region.value : location.value;
+}
+
+export function withLiveValues(locations: HomeLocation[], regions: RegionAirQuality[]): HomeLocation[] {
+  return locations.map((location) => ({ ...location, value: resolveLocationValue(location, regions) }));
+}
+
+export async function fetchAirQuality(): Promise<AirQualityResult> {
+  return loadAirQuality(DEFAULT_REGIONS);
 }

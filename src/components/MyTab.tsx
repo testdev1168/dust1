@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, LogIn, LogOut, MapPin, PackageOpen, Plus, Settings2, UserRound, type LucideIcon } from 'lucide-react';
 import { AIR_LEVEL_CONFIG, getAirLevel, type HomeLocation, type UserType } from '../data/airQuality';
+import type { NotificationPermissionState } from '../lib/notifications';
 import type { NotificationSettings } from '../types';
 
 interface MyTabProps {
@@ -12,6 +13,8 @@ interface MyTabProps {
   locations: HomeLocation[];
   onSelectLocation: (id: string) => void;
   onAddLocation: (name: string) => void;
+  permission: NotificationPermissionState;
+  onRequestPermission: () => void;
 }
 
 const USER_TYPES: { id: UserType; label: string }[] = [
@@ -26,9 +29,22 @@ const NOTICE_ITEMS: { key: keyof NotificationSettings; label: string; icon: Luci
   { key: 'stock', label: '재고 부족', icon: PackageOpen },
 ];
 
-export function MyTab({ userType, onUserTypeChange, notifications, onNotificationChange, locations, onSelectLocation, onAddLocation }: MyTabProps) {
+const PERMISSION_LABELS: Partial<Record<NotificationPermissionState, string>> = {
+  default: '권한 필요',
+  denied: '알림 차단됨',
+  unsupported: '미지원',
+};
+
+export function MyTab({ userType, onUserTypeChange, notifications, onNotificationChange, locations, onSelectLocation, onAddLocation, permission, onRequestPermission }: MyTabProps) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
+  const permissionLabel = PERMISSION_LABELS[permission];
+
+  const toggleNotice = (key: keyof NotificationSettings) => {
+    const enabling = !notifications[key];
+    onNotificationChange(key);
+    if (enabling && permission === 'default') onRequestPermission();
+  };
 
   const addLocation = (event: FormEvent) => {
     event.preventDefault();
@@ -63,7 +79,7 @@ export function MyTab({ userType, onUserTypeChange, notifications, onNotificatio
       </section>
 
       <section className="settings-card glass-card notice-card" id="notification-settings">
-        <div className="card-title"><span>알림 설정</span></div>
+        <div className="card-title"><span>알림 설정</span>{permissionLabel && <em className="notice-chip">{permissionLabel}</em>}</div>
         <div className="notice-list">
           {NOTICE_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -71,7 +87,7 @@ export function MyTab({ userType, onUserTypeChange, notifications, onNotificatio
             return (
               <div className="notice-row" key={item.key}>
                 <Icon size={19} strokeWidth={1.5} /><span>{item.label}</span>
-                <button type="button" role="switch" aria-checked={enabled} aria-label={item.label} className={`toggle ${enabled ? 'enabled' : ''}`} onClick={() => onNotificationChange(item.key)}><motion.i layout transition={{ type: 'spring', stiffness: 500, damping: 32 }} /></button>
+                <button type="button" role="switch" aria-checked={enabled} aria-label={item.label} className={`toggle ${enabled ? 'enabled' : ''}`} onClick={() => toggleNotice(item.key)}><motion.i layout transition={{ type: 'spring', stiffness: 500, damping: 32 }} /></button>
               </div>
             );
           })}
