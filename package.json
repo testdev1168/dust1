@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:data": "node scripts/data-check.mjs",
     "test:mobile": "node dust-fixed-check.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "build:geo": "node scripts/build-geo.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.15.0",

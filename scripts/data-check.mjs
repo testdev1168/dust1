@@ -1,4 +1,7 @@
 import { averageBySido, extractItems, isAirQualityResult, listRequestedSido, mergeRegionValues, readResultCode } from '../src/data/airkoreaParse.ts';
+import { MAP_VIEW, SOUTH_KOREA_COUNTIES, SOUTH_KOREA_PROVINCES, project } from '../src/data/koreaGeo.ts';
+import { LAND_BOUNDS, createMapBox, toPercent, toViewport } from '../src/data/koreaView.ts';
+import { NORTH_KOREA_PATH } from '../src/data/koreaPeninsulaNorth.ts';
 import {
   NOTIFICATION_SLOTS,
   appendSent,
@@ -92,9 +95,44 @@ equal('readLog drops unknown kinds', readLog(JSON.stringify({ date: '2026-12-30'
 equal('readLog survives broken json', readLog('{oops', at(8, 30)), { date: '2026-12-30', sent: [] });
 equal('appendSent dedupes', appendSent({ date: '2026-12-30', sent: ['commute'] }, ['commute', 'stock'], at(9, 0)).sent, ['commute', 'stock']);
 
+const pathPoints = (path) => (path.match(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g) ?? []).map((pair) => pair.split(' ').map(Number));
+const allProvincePoints = SOUTH_KOREA_PROVINCES.flatMap((province) => pathPoints(province.path));
+
+check('province count is 17', SOUTH_KOREA_PROVINCES.length === 17);
+check('province names filled', SOUTH_KOREA_PROVINCES.every((province) => province.name.length > 1 && province.path.startsWith('M') && province.path.endsWith('Z')));
+check('province paths carry detail', allProvincePoints.length > 2000);
+check('province paths stay in view', allProvincePoints.every(([x, y]) => x > -5 && x < MAP_VIEW.width + 5 && y > -5 && y < MAP_VIEW.height + 5));
+check('county path exists', SOUTH_KOREA_COUNTIES.length > 20000 && SOUTH_KOREA_COUNTIES.startsWith('M'));
+check('north context path exists', NORTH_KOREA_PATH.startsWith('M') && NORTH_KOREA_PATH.endsWith('Z'));
+equal('project seoul', project(126.978, 37.5665), { x: 158.1, y: 286.6 });
+equal('project jeju', project(126.5312, 33.4996), { x: 140.2, y: 494.2 });
+
+const landFractions = (aspect) => {
+  const box = createMapBox(aspect);
+  const west = toViewport(project(LAND_BOUNDS.west, 0), box).left;
+  const east = toViewport(project(LAND_BOUNDS.east, 0), box).left;
+  const north = toViewport(project(0, LAND_BOUNDS.north), box).top;
+  const south = toViewport(project(0, LAND_BOUNDS.south), box).top;
+  return { box, west, east, north, south };
+};
+
+for (const aspect of [0.5, 0.53, 0.69, 0.85]) {
+  const { box, west, east, north, south } = landFractions(aspect);
+  check(`map box keeps aspect ${aspect}`, Math.abs(box.width / box.height - aspect) < 0.01);
+  check(`land inside width ${aspect}`, west > -0.02 && east < 1.02 && east - west > 0.55 && east - west <= 0.96);
+  check(`land inside height ${aspect}`, north > -0.02 && south < 1.02 && south - north > 0.6);
+  const seoul = toViewport(project(126.978, 37.5665), box).top;
+  const jeju = toViewport(project(126.5312, 33.4996), box).top;
+  check(`seoul sits above middle ${aspect}`, seoul > 0.15 && seoul < 0.4);
+  check(`jeju sits near bottom ${aspect}`, jeju > 0.6 && jeju < 0.95 && jeju > seoul);
+}
+
+equal('toPercent maps land centre', toPercent({ x: 100, y: 50 }, { x: 0, y: 0, width: 200, height: 100 }), { left: '50%', top: '50%' });
+equal('createMapBox falls back on bad aspect', createMapBox(0).height, createMapBox(1).height);
+
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
 }
 
-console.log('data checks PASS (airkorea parse, region merge, notification schedule)');
+console.log('data checks PASS (airkorea parse, region merge, notification schedule, geo paths, map window)');
