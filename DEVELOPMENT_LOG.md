@@ -1,5 +1,48 @@
 # 개발 로그
 
+## 2026-12-31 — PR #13 최종 검증 완료
+
+이전 세션이 플랫폼 한도로 종료된 뒤 PR #13 브랜치 `vibe/map-refresh-cdacfd`의 헤드 `8e1cb72`부터 이어받았다. 최신 CI와 스크린샷 아티팩트를 확인해 좁은 화면 팝업 겹침 수정이 완료됐음을 확인했다.
+
+### 최종 검증
+
+```text
+npm ci              PASS
+npm run typecheck   PASS
+npm run build       PASS (Vite 6.4.6, 1950 modules)
+npm run test:data   PASS
+CI verify           PASS — run 52880696817
+Screenshots capture PASS — run 52880696852
+```
+
+- `verify` 로그에서 5개 viewport × 4개 탭 = 20개 화면 검증 통과를 확인했다. 지도 탭의 팝업·마커 겹침 검사도 320×568을 포함해 모두 통과했다.
+- `capture` 아티팩트의 `map-320x568.png`와 `map-390x844.png`를 직접 확인했다. 서울 팝업이 춘천 `42`·인천 `68` 마커와 겹치지 않고, 검색 바·예보 카드·하단 내비게이션에 가리지 않는다. 지형 질감, 히트맵, 바람선과 예보 슬라이더도 정상 렌더된다.
+- 로컬 `npm run test:mobile`은 이 샌드박스의 Chromium 시스템 라이브러리 부재로 실행하지 않았다. 브라우저 검증은 실제 Chromium이 실행된 위 CI 결과로 확인했다.
+
+대기 항목인 에어코리아 실응답 검증과 백그라운드 웹푸시는 이번 PR 범위가 아니므로 그대로 남긴다.
+
+## 2026-12-31 — PR #13 좁은 화면 팝업 겹침 수정
+
+### 실패 원인
+
+- PR #13 헤드 `ea1c7a2`의 `verify` run `52880042335`는 `320x568 지도: 지도 팝업이 춘천 42 마커를 가림` 한 건만 실패했다. 나머지 4개 viewport와 스크린샷 capture는 통과했다.
+- 서울 팝업은 기본 `translate: -64% -125%`를 사용한다. 320px 화면에서는 팝업 오른쪽과 춘천 마커 버튼의 히트 영역이 겹치지만 390px 이상에서는 겹치지 않으므로, 좁은 화면에만 적용하는 보정이 필요하다.
+
+### 변경 내용
+
+- `src/index.css`: `@media (max-width: 370px)`에서 서울 팝업만 `translate: -80% -125%`로 옮긴다. 390px 이상의 배치와 다른 지역 팝업은 바꾸지 않는다.
+- `dust-fixed-check.mjs`: 팝업·마커 겹침 실패 메시지에 두 요소의 `left/top/right/bottom` 좌표를 모두 출력해 다음 실패도 로그만으로 위치를 계산할 수 있게 한다.
+
+### 검증
+
+```text
+npm ci              PASS
+npm run typecheck   PASS
+npm run build       PASS (Vite 6.4.6, 1950 modules)
+npm run test:data   PASS
+npm run test:mobile NOT RUN — 로컬 Chromium 시스템 라이브러리 부재. PR #13 CI에서 확인 예정
+```
+
 ## 2026-12-31 — 에어코리아 계층과 알림 발송 경로
 
 ### 배경

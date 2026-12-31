@@ -56,8 +56,9 @@ export default function App() {
   const safeInventory = Math.min(10, Math.max(0, inventory));
 
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', AIR_LEVEL_CONFIG[level].background);
-  }, [level]);
+    const themeColor = activeTab === 'map' ? '#111315' : AIR_LEVEL_CONFIG[level].background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+  }, [activeTab, level]);
 
   const liveLevel = getAirLevel(location.value);
   const liveRecommendation = getRecommendation(location.value, userType);
@@ -110,7 +111,7 @@ export default function App() {
   const openNotifications = () => setActiveTab('my');
 
   return (
-    <div className="app-shell" data-air={level}>
+    <div className="app-shell" data-air={level} data-tab={activeTab}>
       <div className="ambient-orb" aria-hidden="true" />
       <ParticleBackground level={level} />
       <div className="noise" aria-hidden="true" />
