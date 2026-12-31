@@ -6,7 +6,8 @@
 
 ## 진행 중
 
-없음
+- [ ] 에어코리아 OpenAPI 연결. `fetchAirQuality()`(`src/data/airQuality.ts:120`)가 아직 `DEFAULT_REGIONS`를 그대로 반환한다. 인증키가 없는 상태이므로 `VITE_AIRKOREA_API_KEY` 주입 시에만 실 호출하고, 응답 파싱·시도 평균·캐시·폴백을 순수 로직으로 분리해 검증한다.
+- [ ] 알림 실제 동작. 마이 탭 토글은 `dust-notifications`(`src/App.tsx:35`)에 값만 저장하고 발송·시간 스케줄링이 없다. 출근 08:00, 퇴근 18:00, 재고 부족 세 항목의 실제 발송 경로를 만든다.
 
 ## 대기
 
