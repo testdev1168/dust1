@@ -1,4 +1,9 @@
-export const MAP_VIEW = { width: 360, height: 520 };
+export interface MapBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 const PROJECTION = {
   k: 0.787064,
@@ -7,12 +12,35 @@ const PROJECTION = {
   scale: 51.047836,
   offsetX: 49.1329,
   offsetY: 10.0000,
+  centerX: 164.2153,
+  stretch: 1.000000,
 };
 
 export function project(lon: number, lat: number): { x: number; y: number } {
   return {
-    x: Math.round(((lon - PROJECTION.minLon) * PROJECTION.k * PROJECTION.scale + PROJECTION.offsetX) * 10) / 10,
+    x: Math.round((PROJECTION.centerX + ((lon - PROJECTION.minLon) * PROJECTION.k * PROJECTION.scale + PROJECTION.offsetX - PROJECTION.centerX) * PROJECTION.stretch) * 10) / 10,
     y: Math.round(((PROJECTION.maxLat - lat) * PROJECTION.scale + PROJECTION.offsetY) * 10) / 10,
+  };
+}
+
+export const MAP_WINDOW = {
+  centerLon: 127.32,
+  centerLat: 35.42,
+  latSpan: 7.54,
+};
+
+export function createMapBox(aspect: number): MapBox {
+  const ratio = aspect > 0 ? aspect : 1;
+  const height = MAP_WINDOW.latSpan * PROJECTION.scale;
+  const width = height * ratio;
+  const center = project(MAP_WINDOW.centerLon, MAP_WINDOW.centerLat);
+  return { x: center.x - width / 2, y: center.y - height / 2, width, height };
+}
+
+export function toPercent(point: { x: number; y: number }, box: MapBox): { left: string; top: string } {
+  return {
+    left: `${((point.x - box.x) / box.width) * 100}%`,
+    top: `${((point.y - box.y) / box.height) * 100}%`,
   };
 }
 
