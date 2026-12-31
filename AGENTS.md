@@ -24,7 +24,7 @@
 
 - 이 샌드박스에서는 `npm run test:mobile`과 로컬 스크린샷을 실행할 수 없다. Chromium이 필요로 하는 시스템 라이브러리(`libglib-2.0.so.0` 등)가 없고 루트 권한도 없다.
 - `dust-fixed-check.mjs`와 `scripts/screenshots.mjs`는 `scripts/browser-guard.mjs`로 스스로를 막는다. 라이브러리가 없으면 Chromium을 띄우기 전에 `[skip]`을 출력하고 종료하므로, 이 출력을 검증 통과로 기록하지 않는다. `CI` 환경 변수가 있으면 가드를 지나 정상 실행된다.
-- 로컬에서 실행할 것: `npm run typecheck`, `npm run build`.
+- 로컬에서 실행할 것: `npm run typecheck`, `npm run build`, `npm run test:data`. `test:data`는 브라우저가 필요 없는 순수 로직 검증이므로 실패하면 PR을 올리지 않는다.
 - 브라우저 검증은 GitHub Actions에 맡긴다. PR을 올리면 `CI`(verify)와 `Screenshots`(capture)가 자동 실행된다. 수동 실행은 `gh workflow run screenshots.yml --ref <브랜치>` 후 `gh run download <run-id> -n screenshots`로 PNG를 받아 참고 이미지와 비교한다.
 - `npx playwright install`을 반복하지 않는다. 실행되지 않고 세션 한도만 소모한다. 강제 로컬 실행은 `ALLOW_LOCAL_BROWSER=1`로만 한다.
 

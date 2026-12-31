@@ -1,5 +1,43 @@
 # 개발 로그
 
+## 2026-12-31 — 에어코리아 계층과 알림 발송 경로
+
+### 배경
+
+백로그의 대기 항목 두 건을 처리했다. 공공데이터포털 인증키는 아직 발급 전이므로, 키가 없어도 앱이 그대로 동작하고 키를 넣는 순간 실데이터로 바뀌는 구조가 필요했다. 알림은 토글 값만 저장하고 발송 경로가 없어 실제로 아무것도 뜨지 않았다.
+
+### 실데이터 계층
+
+- `src/data/airkoreaParse.ts`(신규): 응답 파싱·시도 평균·지역 병합·캐시 판정을 브라우저 API 없이 쓸 수 있는 순수 함수로 분리했다. `pm25Value`가 `-`나 빈 문자열인 측정소는 평균에서 제외하고, 500 초과 값도 버린다. `SIDO_BY_REGION`이 `chuncheon`을 `강원`에 매핑하는 등 표시명과 시도명이 다른 지점을 흡수한다.
+- `src/data/airkorea.ts`(신규): `getCtprvnRltmMesureDnsty`를 8개 시도에 대해 병렬 호출하고 8초 타임아웃을 건다. 키가 없으면 호출하지 않고, 실패하면 `dust-air-cache`(30분 TTL) → 더미 순으로 폴백하며 절대 throw하지 않는다. 발급 키는 이미 URL 인코딩된 문자열이라 `serviceKey`만 재인코딩하지 않고 붙였다. CORS 차단이나 프록시가 필요하면 `VITE_AIRKOREA_ENDPOINT`로 교체한다.
+- `src/data/airQuality.ts`: `fetchAirQuality()`가 `loadAirQuality()`를 호출하도록 바꿔 `source`·`updatedAt`을 함께 돌려준다. `HomeLocation.regionId`를 추가해 `삼성동 → seoul`을 연결했고, `withLiveValues()`가 관심 지역 목록의 수치도 실데이터로 맞춘다. 8개 지역 밖인 판교와 직접 추가한 지역은 저장값을 유지한다.
+
+### 알림
+
+- `src/lib/notificationSchedule.ts`(신규): 출근 08:00·퇴근 18:00을 각 4시간 창으로 판정하고(`isSlotDue`), 재고 3개 이하일 때 재고 알림을 만든다. `dust-notification-log`의 날짜가 다르면 기록을 초기화해 하루 1회만 발송한다.
+- `src/lib/notifications.ts`(신규): 권한 요청과 서비스 워커 `showNotification` 표시. 서비스 워커가 없으면 `new Notification`으로 폴백한다.
+- `src/App.tsx`: 60초 주기 + `visibilitychange`에서 규칙을 평가한다. 알림 본문은 미리보기 테마가 아니라 실제 지역 값·등급·마스크 기준이다.
+- `src/components/MyTab.tsx`: 토글을 켤 때 권한이 `default`면 요청하고, 카드 제목 옆에 `권한 필요`/`알림 차단됨`/`미지원` 칩을 표시한다.
+- `public/sw.js`: `notificationclick`에서 기존 창을 포커스하거나 새 창을 연다. `src/index.css`: `.notice-chip` 추가.
+
+### 검증 결과
+
+```text
+npm ci              PASS
+npm run typecheck   PASS
+npm run build       PASS (Vite 6.4.6, 1950 modules)
+npm run test:data   PASS (파싱·병합·알림 규칙)
+npm run test:mobile [skip] — libglib-2.0.so.0 부재, 검증 통과로 계산하지 않음
+```
+
+`scripts/data-check.mjs`는 Node 22.24의 타입 스트리핑으로 `src`의 `.ts` 모듈을 직접 import해 다음을 확인한다. 결측(`-`, 빈 값, 500 초과) 제외, 시도 평균 반올림(`30`,`41` → `36`), 강원→춘천 병합, 병합 실패 시 원본 참조 유지, 캐시 형태 검증(NaN·누락 지역 거부), 슬롯 경계(08:00·11:59 발송, 07:59·12:00 미발송, 18:00 발송), 재고 임계값, 하루 1회 중복 방지, 알림 본문 문자열.
+
+### 검증하지 못한 것
+
+- **실 API 응답**: 인증키가 없어 실제 호출은 한 번도 일어나지 않았다. 파싱 함수는 문서 기준 필드명으로 작성했고 픽스처로만 검증했다. 키 주입 후 실응답·CORS·일일 한도(호출 1회당 8건)를 확인해야 한다. `docs/BACKLOG.md` 대기로 남겼다.
+- **브라우저 알림 표시**: 이 샌드박스에서 Chromium이 뜨지 않고, 권한 프롬프트는 사용자 제스처가 필요해 자동화할 수 없다. 규칙과 발송 경로까지만 검증했다.
+- **백그라운드 발송**: 앱이 닫힌 상태의 알림은 웹푸시 서버가 필요하다. 현재 구현은 앱 실행·복귀 시점 평가다. 대기 항목으로 분리했다.
+
 ## 2026-12-30 — 브라우저 검증 로컬 실행 가드 추가
 
 ### 배경
