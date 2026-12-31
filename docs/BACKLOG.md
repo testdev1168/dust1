@@ -12,6 +12,7 @@
 
 - [ ] 에어코리아 인증키 주입 후 실응답 검증. `VITE_AIRKOREA_API_KEY`가 없으면 `loadAirQuality()`(`src/data/airkorea.ts`)가 더미/캐시로 폴백하므로 아직 실제 응답을 확인하지 못했다. 발급 후 브라우저 CORS 동작과 8개 시도 요청의 일일 한도를 실측한다. CORS가 막히면 `VITE_AIRKOREA_ENDPOINT`에 프록시 URL을 넣는다.
 - [ ] 백그라운드 알림. 현재 알림은 앱이 열려 있거나 다시 보일 때만 발송된다(`src/App.tsx`의 60초 주기 검사). 앱을 닫아도 08:00·18:00에 도착하게 하려면 웹푸시 서버와 구독 등록이 필요하다.
+- [ ] 관심 지역 `38 ㎍/m³` 등급 표기 기준 확정. 참고 이미지 `docs/reference/my.jpg`는 `좋음`(초록)인데 현재 `getAirLevel()`은 36~75를 `나쁨`으로 판정하고 `docs/UI_ALIGNMENT.md`는 `좋음`으로 적혀 있다. 등급 경계를 바꿀지 참고 이미지를 따를지 한쪽으로 정하고 문서·코드를 일치시킨다.
 
 ## 완료
 
@@ -21,3 +22,4 @@
 - [x] 에어코리아 OpenAPI 계층. `src/data/airkorea.ts`가 인증키 주입 시 8개 시도 평균 PM2.5를 받아 지역값으로 병합하고, 30분 캐시와 더미 폴백을 쓴다. 파싱·평균·병합은 `src/data/airkoreaParse.ts`의 순수 함수이고 `npm run test:data`로 검증한다.
 - [x] 알림 실제 발송. 마이 탭 토글이 Notification 권한을 요청하고, 앱이 열려 있는 동안 60초마다 출근 08:00·퇴근 18:00·재고 부족 규칙을 평가해 서비스 워커로 알림을 띄운다. 하루 1회 중복 방지는 `dust-notification-log`에 기록한다.
 - [x] 브라우저 검증 로컬 실행 가드. `scripts/browser-guard.mjs`가 의존 라이브러리를 확인해 없으면 Chromium 실행 전에 건너뛰고, `CI`에서만 실제 실행한다
+- [x] GitHub Pages 배포 확인. PR #9를 `main`에 머지(`d430a2c`)해 Deploy run `52869914855`가 성공했고, https://testdev1168.github.io/dust1/ 의 번들 해시가 로컬 빌드와 같으며 신규 데이터 계층·알림 UI 문자열이 포함된 것을 확인했다.
