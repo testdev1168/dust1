@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:data": "node scripts/data-check.mjs",
     "test:mobile": "node dust-fixed-check.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
