@@ -1,4 +1,13 @@
 export const MAP_VIEW = { width: 360, height: 520 };
+export const MAP_TRANSFORM = { x: -110, y: -190, scaleX: 1.55, scaleY: 1.35 };
+export const MAP_TRANSFORM_ATTR = `translate(${MAP_TRANSFORM.x} ${MAP_TRANSFORM.y}) scale(${MAP_TRANSFORM.scaleX} ${MAP_TRANSFORM.scaleY})`;
+
+export function toMapView(x: number, y: number): { x: number; y: number } {
+  return {
+    x: x * MAP_TRANSFORM.scaleX + MAP_TRANSFORM.x,
+    y: y * MAP_TRANSFORM.scaleY + MAP_TRANSFORM.y,
+  };
+}
 
 const PROJECTION = {
   k: 0.787064,

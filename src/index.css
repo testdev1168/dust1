@@ -134,6 +134,13 @@ input:focus-visible {
   --bg-mesh: radial-gradient(ellipse at 50% 28%, rgba(239, 68, 68, .23), transparent 46%), radial-gradient(ellipse at 0% 70%, rgba(239, 68, 68, .09), transparent 42%), linear-gradient(180deg, #1A0B0E, #100A0C 75%, #070708);
 }
 
+.app-shell[data-tab='map'] {
+  --accent: #F59E0B;
+  --accent-rgb: 245, 158, 11;
+  --bg-base: #111315;
+  --bg-mesh: radial-gradient(ellipse at 45% 32%, rgba(245, 158, 11, .08), transparent 48%), linear-gradient(180deg, #111315, #08090A);
+}
+
 .ambient-orb {
   position: absolute;
   z-index: 0;
@@ -801,6 +808,7 @@ input:focus-visible {
   overflow: hidden;
   padding-right: 14px;
   padding-left: 14px;
+  background: radial-gradient(ellipse at 42% 38%, rgba(245, 158, 11, .07), transparent 52%), #111315;
 }
 
 .map-header {
@@ -904,9 +912,9 @@ input:focus-visible {
 }
 
 .wind-streams path {
-  stroke-dasharray: 4 14;
+  stroke-dasharray: 3 15;
   stroke-opacity: .22;
-  animation: windDash 5s linear infinite;
+  animation: windDash 4.5s linear infinite;
 }
 
 .map-land {
@@ -975,14 +983,14 @@ input:focus-visible {
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
-  padding: 8px 12px 9px;
+  padding: 7px 10px 8px;
   border-color: rgba(var(--accent-rgb), .25);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(35, 31, 27, .82);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 20px rgba(var(--accent-rgb), .1);
   white-space: nowrap;
   pointer-events: none;
-  translate: -50% -142%;
+  translate: -50% -125%;
 }
 
 .popup-head {
@@ -1029,15 +1037,15 @@ input:focus-visible {
   z-index: 10;
   flex: none;
   margin: -8px 2px 0;
-  padding: 15px 16px 13px;
-  border-radius: 22px;
-  background: rgba(28, 29, 30, .8);
+  padding: 12px 14px 11px;
+  border-radius: 20px;
+  background: rgba(28, 29, 30, .84);
 }
 
 .forecast-slider input {
   width: 100%;
   height: 4px;
-  margin: 18px 0 10px;
+  margin: 14px 0 8px;
   border-radius: 99px;
   outline: none;
   background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--range-progress), rgba(255, 255, 255, .12) var(--range-progress), rgba(255, 255, 255, .12) 100%);
@@ -1066,10 +1074,16 @@ input:focus-visible {
 }
 
 .slider-labels {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 12px;
   color: rgba(255, 255, 255, .35);
   font-size: 9px;
+}
+
+.slider-labels span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
 }
 
 .slider-labels span.active {
