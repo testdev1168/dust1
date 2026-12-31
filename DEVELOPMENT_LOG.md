@@ -1,5 +1,26 @@
 # 개발 로그
 
+## 2026-12-31 — PR #13 최종 검증 완료
+
+이전 세션이 플랫폼 한도로 종료된 뒤 PR #13 브랜치 `vibe/map-refresh-cdacfd`의 헤드 `8e1cb72`부터 이어받았다. 최신 CI와 스크린샷 아티팩트를 확인해 좁은 화면 팝업 겹침 수정이 완료됐음을 확인했다.
+
+### 최종 검증
+
+```text
+npm ci              PASS
+npm run typecheck   PASS
+npm run build       PASS (Vite 6.4.6, 1950 modules)
+npm run test:data   PASS
+CI verify           PASS — run 52880696817
+Screenshots capture PASS — run 52880696852
+```
+
+- `verify` 로그에서 5개 viewport × 4개 탭 = 20개 화면 검증 통과를 확인했다. 지도 탭의 팝업·마커 겹침 검사도 320×568을 포함해 모두 통과했다.
+- `capture` 아티팩트의 `map-320x568.png`와 `map-390x844.png`를 직접 확인했다. 서울 팝업이 춘천 `42`·인천 `68` 마커와 겹치지 않고, 검색 바·예보 카드·하단 내비게이션에 가리지 않는다. 지형 질감, 히트맵, 바람선과 예보 슬라이더도 정상 렌더된다.
+- 로컬 `npm run test:mobile`은 이 샌드박스의 Chromium 시스템 라이브러리 부재로 실행하지 않았다. 브라우저 검증은 실제 Chromium이 실행된 위 CI 결과로 확인했다.
+
+대기 항목인 에어코리아 실응답 검증과 백그라운드 웹푸시는 이번 PR 범위가 아니므로 그대로 남긴다.
+
 ## 2026-12-31 — PR #13 좁은 화면 팝업 겹침 수정
 
 ### 실패 원인
