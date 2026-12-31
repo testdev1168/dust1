@@ -912,9 +912,9 @@ input:focus-visible {
 }
 
 .wind-streams path {
-  stroke-dasharray: 3 15;
-  stroke-opacity: .22;
-  animation: windDash 4.5s linear infinite;
+  stroke-dasharray: 2 16;
+  stroke-opacity: .14;
+  animation: windDash 5.5s linear infinite;
 }
 
 .map-land {
@@ -968,12 +968,16 @@ input:focus-visible {
   line-height: 1.15;
 }
 
-.map-marker.selected > small {
-  opacity: 0;
+.map-marker.selected > small,
+.map-marker.selected strong {
+  display: none;
 }
 
-.map-marker.selected strong {
-  opacity: 0;
+.map-marker.selected .marker-head > i {
+  width: 8px;
+  height: 8px;
+  outline: 3px solid rgba(255, 255, 255, .16);
+  outline-offset: 2px;
 }
 
 .map-popup {
@@ -991,6 +995,10 @@ input:focus-visible {
   white-space: nowrap;
   pointer-events: none;
   translate: -50% -125%;
+}
+
+.map-popup[data-region='seoul'] {
+  translate: -56% -125%;
 }
 
 .popup-head {

@@ -98,7 +98,7 @@ try {
           const popup = document.querySelector('.map-popup').getBoundingClientRect();
           const markers = Array.from(document.querySelectorAll('.map-marker')).map((marker) => {
             const rect = marker.getBoundingClientRect();
-            return { name: marker.getAttribute('aria-label') ?? '', top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+            return { name: marker.getAttribute('aria-label') ?? '', selected: marker.classList.contains('selected'), top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
           });
           return {
             tab: { top: tabRect.top, left: tabRect.left, right: tabRect.right },
@@ -112,6 +112,11 @@ try {
         check(clipping.popup.top >= clipping.canvas.top - 1, `${label}: 지도 팝업이 지도 영역 위로 나감`);
         check(clipping.popup.bottom <= clipping.card.top + 1, `${label}: 지도 팝업이 예보 카드에 가림 (${clipping.popup.bottom.toFixed(1)} > ${clipping.card.top.toFixed(1)})`);
         check(clipping.popup.left >= clipping.tab.left - 1 && clipping.popup.right <= clipping.tab.right + 1, `${label}: 지도 팝업이 가로로 잘림`);
+        for (const marker of clipping.markers) {
+          if (marker.selected) continue;
+          const overlapsPopup = marker.left < clipping.popup.right - 1 && marker.right > clipping.popup.left + 1 && marker.top < clipping.popup.bottom - 1 && marker.bottom > clipping.popup.top + 1;
+          check(!overlapsPopup, `${label}: 지도 팝업이 ${marker.name} 마커를 가림`);
+        }
         for (const marker of clipping.markers) {
           check(marker.left >= clipping.tab.left - 1 && marker.right <= clipping.tab.right + 1, `${label}: ${marker.name} 마커가 가로로 잘림`);
           check(marker.top >= clipping.tab.top - 1, `${label}: ${marker.name} 마커가 위로 잘림`);
