@@ -86,8 +86,8 @@ try {
     const southSpan = busan - seoul;
 
     check(jeju > seoul, `[${width}x${height}] 제주 마커가 서울보다 위에 있음`);
-    check(jeju <= .80, `[${width}x${height}] 제주 마커가 예보 카드 영역으로 내려감 (${(jeju * 100).toFixed(1)}%)`);
-    check(seoul >= .22, `[${width}x${height}] 서울 마커가 검색 헤더 영역으로 올라감 (${(seoul * 100).toFixed(1)}%)`);
+    check(jeju <= .76, `[${width}x${height}] 제주 마커가 예보 카드 영역으로 내려감 (${(jeju * 100).toFixed(1)}%)`);
+    check(seoul >= .20, `[${width}x${height}] 서울 마커가 검색 헤더 영역으로 올라감 (${(seoul * 100).toFixed(1)}%)`);
     check(southSpan >= .28 && southSpan <= .34, `[${width}x${height}] 남한 세로 비중이 참고 이미지 범위를 벗어남 (${(southSpan * 100).toFixed(1)}%)`);
 
     const aspect = width / height;

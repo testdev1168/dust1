@@ -25,7 +25,7 @@ export function project(lon: number, lat: number): { x: number; y: number } {
 
 export const MAP_WINDOW = {
   centerLon: 127.32,
-  centerLat: 35.65,
+  centerLat: 35.42,
   latSpan: 7.54,
 };
 
